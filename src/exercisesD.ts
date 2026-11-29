@@ -10,12 +10,20 @@ type Spec = {
   anim: Anim; hl?: Group[]; tip?: string; tempo?: string;
 };
 
+/** Tipo de movimiento para la explicación sencilla. */
+const patOf = (s: Spec): string => {
+  if (s.pattern === 'tricepsExt') return /cabeza|frances/.test(s.id) ? 'triLower' : 'triPush';
+  if (s.pattern === 'crunch') return /elev/.test(s.id) ? 'legRaise' : 'crunch';
+  if (s.id === 'pajaros_manc') return 'lateral';
+  return s.pattern;
+};
+
 const mk = (s: Spec): Exercise => {
   const pt = PATTERNS[s.pattern];
   return {
     id: s.id, name: s.name, group: s.group, primary: s.primary, secondary: s.secondary ?? [], equip: s.equip,
     compound: s.compound, p: s.p ?? 7, level: s.level, steps: pt.steps, cues: pt.cues, mistakes: pt.mistakes, safety: pt.safety,
-    optimize: s.tip ? [s.tip, ...pt.optimize] : pt.optimize, tempo: s.tempo ?? pt.tempo, anim: s.anim, hl: s.hl,
+    optimize: s.tip ? [s.tip, ...pt.optimize] : pt.optimize, tempo: s.tempo ?? pt.tempo, anim: s.anim, hl: s.hl, pat: patOf(s),
   };
 };
 

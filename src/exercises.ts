@@ -5,6 +5,7 @@ import { EXERCISES_C } from './exercisesC';
 import { EXERCISES_D } from './exercisesD';
 import { Exercise, ExerciseData, Group } from './exTypes';
 import { Anim } from './rig2';
+import { PATTERN_OF_ID } from './simple';
 
 /** Animación (y músculos secundarios resaltados) de los ejercicios con texto propio. */
 const VIS: Record<string, { anim: Anim; hl?: Group[] }> = {
@@ -96,7 +97,7 @@ const FALLBACK: Anim = A.plank();
 
 const withVis = (e: ExerciseData): Exercise => {
   const v = VIS[e.id];
-  return { ...e, anim: v?.anim ?? FALLBACK, hl: v?.hl ?? e.hl };
+  return { ...e, anim: v?.anim ?? FALLBACK, hl: v?.hl ?? e.hl, pat: PATTERN_OF_ID[e.id] };
 };
 
 export const EXERCISES: Exercise[] = [...EXERCISES_A, ...EXERCISES_B, ...EXERCISES_C].map(withVis).concat(EXERCISES_D);

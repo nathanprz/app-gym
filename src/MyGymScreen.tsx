@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Figure, { muscleGroups } from './Figure';
-import { EQUIPMENT_GROUPS, PRESETS } from './equipment';
+import { ALL_EQUIPMENT, EQUIPMENT_GROUPS, PRESETS } from './equipment';
 import { EXERCISES, byId } from './exercises';
 import { MACHINES } from './machines';
 import { GOAL_LABEL, buildPlan } from './planner';
@@ -91,6 +91,11 @@ function EquipCard({ id, name, on, onToggle }: { id: string; name: string; on: b
 export default function MyGymScreen({ settings, onSettings, onApply }: Props) {
   const [preview, setPreview] = useState<{ routines: Routine[]; notes: string[] } | null>(null);
   const [open, setOpen] = useState<string | null>(EQUIPMENT_GROUPS[0].title);
+  const [q, setQ] = useState('');
+  const have = ALL_EQUIPMENT.filter((i) => settings.equipment.includes(i.id));
+  const norm = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const found = q.trim() ? ALL_EQUIPMENT.filter((i) => norm(i.name + ' ' + (MACHINES[i.id]?.desc ?? '')).includes(norm(q))) : [];
+  const sameSet = (ids: string[]) => ids.length === settings.equipment.length && ids.every((x) => settings.equipment.includes(x));
 
   const toggle = (id: string) =>
     onSettings({ ...settings, equipment: settings.equipment.includes(id) ? settings.equipment.filter((x) => x !== id) : [...settings.equipment, id] });
@@ -116,14 +121,49 @@ export default function MyGymScreen({ settings, onSettings, onApply }: Props) {
         Marca lo que tiene tu gimnasio. Toca una máquina para ver cómo es y cómo se usa. Con eso la app te sugiere rutinas.
       </Text>
 
-      <Text style={[s.h2, { marginBottom: 8 }]}>Atajos</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-        {PRESETS.map((p) => (
-          <Chip key={p.name} label={p.name} on={false} onPress={() => onSettings({ ...settings, equipment: p.ids })} />
-        ))}
+      <View style={[s.card, { borderColor: C.accent }]}>
+        <View style={[s.row, { justifyContent: 'space-between', marginBottom: 8 }]}>
+          <Text style={s.h2}>Tu gym ({have.length})</Text>
+          {have.length > 0 && (
+            <TouchableOpacity onPress={() => onSettings({ ...settings, equipment: [] })}>
+              <Text style={{ color: C.danger, fontWeight: '700', fontSize: 13 }}>Quitar todo</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+        {have.length === 0 ? (
+          <Text style={[s.dim, { lineHeight: 19 }]}>Todavía no marcaste ninguna máquina. Así la app te sugiere ejercicios solo con tu cuerpo. Marca abajo lo que sí tiene tu gimnasio, o usa un atajo.</Text>
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {have.map((it) => (
+              <View key={it.id} style={{ width: '31%', backgroundColor: C.card2, borderRadius: 12, padding: 6, alignItems: 'center' }}>
+                <Thumb id={it.id} size={64} />
+                <Text numberOfLines={2} style={{ color: C.text, fontSize: 11, textAlign: 'center', marginTop: 4, minHeight: 28 }}>{it.name}</Text>
+                <TouchableOpacity onPress={() => toggle(it.id)} hitSlop={8} style={{ position: 'absolute', top: 2, right: 2 }}>
+                  <Ionicons name="close-circle" size={20} color={C.danger} />
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
 
-      <Text style={[s.h2, { marginBottom: 8 }]}>Máquinas y equipo ({settings.equipment.length} marcados)</Text>
+      <Text style={[s.h2, { marginBottom: 8 }]}>Atajos</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
+        {PRESETS.map((p) => (
+          <Chip key={p.name} label={p.name} on={sameSet(p.ids)} onPress={() => onSettings({ ...settings, equipment: p.ids })} />
+        ))}
+      </View>
+      <Text style={[s.dim, { marginBottom: 14, lineHeight: 18 }]}>Un atajo marca varias máquinas de una vez. Mira arriba, en «Tu gym», lo que quedó marcado, y quita o agrega lo que haga falta.</Text>
+
+      <TextInput style={[s.input, { marginBottom: 12 }]} value={q} onChangeText={setQ} placeholder="Buscar una máquina por nombre…" placeholderTextColor={C.dim} />
+      {q.trim() ? (
+        <>
+          <Text style={[s.dim, { marginBottom: 8 }]}>{found.length} resultados</Text>
+          {found.map((it) => <EquipCard key={it.id} id={it.id} name={it.name} on={settings.equipment.includes(it.id)} onToggle={() => toggle(it.id)} />)}
+        </>
+      ) : (
+        <>
+      <Text style={[s.h2, { marginBottom: 8 }]}>Máquinas y equipo</Text>
       {EQUIPMENT_GROUPS.map((g) => {
         const count = g.items.filter((i) => settings.equipment.includes(i.id)).length;
         const isOpen = open === g.title;
@@ -140,6 +180,8 @@ export default function MyGymScreen({ settings, onSettings, onApply }: Props) {
           </View>
         );
       })}
+        </>
+      )}
 
       <Text style={[s.h2, { marginVertical: 8 }]}>Días por semana</Text>
       <View style={[s.row, { gap: 8 }]}>

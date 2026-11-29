@@ -83,7 +83,8 @@ export function machinePress(o: { kind: 'chest' | 'incline' | 'shoulder' }): Ani
     { k: 'circle', at: [150, o.kind === 'shoulder' ? 100 : 148], r: 3.5, color: '#A9B1C2' },
     { k: 'line', a: [150, o.kind === 'shoulder' ? 100 : 148], b: [176, o.kind === 'shoulder' ? 100 : 148], w: 1.4, color: '#C9D0E0', z: 'back' },
   ];
-  return { A: { hip, sh, hand: handA, foot: [124, 178] }, B: { hip, sh, hand: handB, foot: [124, 178] }, eq, elbow: [-0.2, 1], knee: [0.3, -1] };
+  const top = o.kind === 'shoulder';
+  return { A: { hip, sh, hand: top ? handB : handA, foot: [124, 178] }, B: { hip, sh, hand: top ? handA : handB, foot: [124, 178] }, eq, elbow: [-0.2, 1], knee: [0.3, -1] };
 }
 
 /* ───────── Remo sentado (polea / máquina) ───────── */

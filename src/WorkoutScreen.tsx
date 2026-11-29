@@ -9,7 +9,7 @@ import { EntryLog, Routine, WorkoutLog, progressionHint, uid } from './store';
 import { warmupSets } from './tools';
 import { C, s } from './theme';
 
-type SetState = { weight: string; reps: string; rir: string; done: boolean };
+type SetState = { weight: string; reps: string; rir: string; done: boolean; restSec?: number };
 type EntryState = { name: string; sets: SetState[] };
 
 const REST_OPTIONS = [60, 90, 120, 180];
@@ -36,6 +36,7 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
   });
 
   const startRef = useRef(0);
+  const lastDoneAt = useRef<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [restLen, setRestLen] = useState(90);
   const [rest, setRest] = useState(0);
@@ -60,8 +61,14 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
 
   const toggle = (ei: number, si: number) => {
     const wasDone = entries[ei].sets[si].done;
-    update(ei, si, { done: !wasDone });
-    if (!wasDone) setRest(routine.exercises[ei]?.rest ?? restLen);
+    if (!wasDone) {
+      // Descanso real: tiempo desde la serie anterior (si fue hace menos de 15 min)
+      const now = Date.now();
+      const gap = lastDoneAt.current ? Math.round((now - lastDoneAt.current) / 1000) : undefined;
+      lastDoneAt.current = now;
+      update(ei, si, { done: true, restSec: gap !== undefined && gap < 900 ? gap : undefined });
+      setRest(routine.exercises[ei]?.rest ?? restLen);
+    } else update(ei, si, { done: false, restSec: undefined });
   };
 
   const addSet = (ei: number) =>
@@ -80,7 +87,7 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
     const logEntries: EntryLog[] = entries
       .map((e) => ({
         name: e.name,
-        sets: e.sets.filter((x) => x.done && num(x.reps) > 0).map((x) => ({ reps: num(x.reps), weight: num(x.weight), ...(x.rir !== '' ? { rir: num(x.rir) } : {}) })),
+        sets: e.sets.filter((x) => x.done && num(x.reps) > 0).map((x) => ({ reps: num(x.reps), weight: num(x.weight), ...(x.rir !== '' ? { rir: num(x.rir) } : {}), ...(x.restSec !== undefined ? { restSec: x.restSec } : {}) })),
       }))
       .filter((e) => e.sets.length);
     if (!logEntries.length) {
@@ -106,7 +113,6 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
         <View style={[s.row, { justifyContent: 'space-between' }]}>
           <View style={{ flex: 1 }}>
             <Text style={s.h2} numberOfLines={1}>{routine.name}</Text>
-            <Text style={s.dim}>Tiempo {fmt(elapsed)}</Text>
             <TouchableOpacity onPress={() => setShowPlates(true)} style={[s.row, { marginTop: 3, gap: 4 }]}>
               <Ionicons name="calculator-outline" size={14} color={C.accent} />
               <Text style={{ color: C.accent, fontSize: 12 }}>Calculadora de discos</Text>
@@ -197,15 +203,22 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
                   <Ionicons name="add" size={18} color={C.text} />
                   <Text style={s.btnGhostText}>Añadir serie</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={[s.btnGhost, s.row, { gap: 6 }]} onPress={() => setWarm(warm === ei ? null : ei)}>
-                  <Ionicons name="flame-outline" size={18} color={C.text} />
-                  <Text style={s.btnGhostText}>Calentar</Text>
-                </TouchableOpacity>
+                {(plan?.exId ? byId(plan.exId)?.compound : byName(e.name)?.compound) && (
+                  <TouchableOpacity style={[s.btnGhost, s.row, { gap: 6 }]} onPress={() => setWarm(warm === ei ? null : ei)}>
+                    <Ionicons name="help-circle-outline" size={18} color={C.text} />
+                    <Text style={s.btnGhostText}>Calentamiento</Text>
+                  </TouchableOpacity>
+                )}
               </View>
               {warm === ei && (
-                <Text style={[s.dim, { marginTop: 8, lineHeight: 19 }]}>
-                  {warmupSets(num(e.sets[0]?.weight ?? '')).map((w) => `${w.weight} kg × ${w.reps}`).join('  →  ') || 'Con este peso basta con 1–2 series ligeras del mismo ejercicio.'}
-                </Text>
+                <View style={{ marginTop: 8, backgroundColor: C.card2, borderRadius: 10, padding: 10 }}>
+                  <Text style={{ color: C.text, lineHeight: 20 }}>
+                    Antes de la serie pesada, haz 2–3 series suaves para preparar músculos y articulaciones. No cuentan como series del ejercicio.
+                  </Text>
+                  <Text style={{ color: C.accent, marginTop: 6, fontWeight: '700' }}>
+                    {warmupSets(num(e.sets[0]?.weight ?? '')).map((w) => `${w.weight} kg × ${w.reps}`).join('  →  ') || 'Con este peso basta con 1–2 series ligeras (la barra sola o poco peso).'}
+                  </Text>
+                </View>
               )}
             </View>
           );

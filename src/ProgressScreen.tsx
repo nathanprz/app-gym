@@ -1,19 +1,19 @@
 import React, { useMemo } from 'react';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import AnalysisPanel from './AnalysisPanel';
 import DataPanel from './DataPanel';
 import HabitsPanel from './HabitsPanel';
 import { GROUP_NAMES, Group } from './exTypes';
-import { BodyEntry, Habit, WorkoutLog, statsByExercise } from './store';
+import { BodyEntry, Goal, Habit, WorkoutLog } from './store';
 import { progressIndex, weekStreak, weeklyVolume, workoutsInDays } from './tools';
 import { C, s } from './theme';
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' });
 
-type Props = { logs: WorkoutLog[]; onDelete: (id: string) => void; body: BodyEntry[]; onBody: (b: BodyEntry[]) => void; habits: Habit[]; onHabits: (h: Habit[]) => void; onRestored: () => void };
+type Props = { logs: WorkoutLog[]; onDelete: (id: string) => void; body: BodyEntry[]; onBody: (b: BodyEntry[]) => void; goal?: Goal; habits: Habit[]; onHabits: (h: Habit[]) => void; onRestored: () => void };
 
-export default function ProgressScreen({ logs, onDelete, body, onBody, habits, onHabits, onRestored }: Props) {
-  const stats = useMemo(() => statsByExercise(logs), [logs]);
+export default function ProgressScreen({ logs, onDelete, body, onBody, goal, habits, onHabits, onRestored }: Props) {
   const history = useMemo(() => [...logs].sort((a, b) => b.date.localeCompare(a.date)), [logs]);
 
   const thisWeek = workoutsInDays(logs, 7);
@@ -27,7 +27,7 @@ export default function ProgressScreen({ logs, onDelete, body, onBody, habits, o
       <ScrollView style={s.screen} contentContainerStyle={s.pad}>
         <Text style={s.h1}>Progreso</Text>
         <Text style={[s.dim, { marginBottom: 12 }]}>Termina tu primer entreno y aquí verás tus récords, tu volumen semanal y tu racha.</Text>
-        <HabitsPanel habits={habits} onHabits={onHabits} body={body} />
+        <HabitsPanel habits={habits} onHabits={onHabits} body={body} goal={goal} />
         <DataPanel body={body} onBody={onBody} onRestored={onRestored} />
       </ScrollView>
     );
@@ -97,33 +97,7 @@ export default function ProgressScreen({ logs, onDelete, body, onBody, habits, o
         </Text>
       </View>
 
-      <Text style={[s.h2, { marginVertical: 8 }]}>Récords por ejercicio</Text>
-      {stats.map((st) => {
-        const last = st.sessions.slice(-8);
-        const max = Math.max(...last.map((x) => x.top), 1);
-        return (
-          <View key={st.name} style={s.card}>
-            <Text style={s.h2}>{st.name}</Text>
-            <Text style={[s.dim, { marginTop: 2 }]}>
-              Mejor peso {st.maxWeight} kg · 1RM estimado {Math.round(st.best1RM)} kg
-            </Text>
-            <View style={[s.row, { alignItems: 'flex-end', height: 60, marginTop: 10, gap: 4 }]}>
-              {last.map((x, i) => (
-                <View
-                  key={i}
-                  style={{
-                    flex: 1,
-                    height: Math.max(4, (x.top / max) * 60),
-                    backgroundColor: i === last.length - 1 ? C.accent : C.card2,
-                    borderRadius: 4,
-                  }}
-                />
-              ))}
-            </View>
-            <Text style={[s.dim, { marginTop: 4 }]}>Peso máximo por sesión (últimas {last.length})</Text>
-          </View>
-        );
-      })}
+      <AnalysisPanel logs={logs} />
 
       <Text style={[s.h2, { marginVertical: 8 }]}>Historial</Text>
       {history.map((l) => (
@@ -150,7 +124,7 @@ export default function ProgressScreen({ logs, onDelete, body, onBody, habits, o
           <Text style={[s.dim, { marginTop: 6 }]}>Mantén pulsado para borrar</Text>
         </TouchableOpacity>
       ))}
-      <HabitsPanel habits={habits} onHabits={onHabits} body={body} />
+      <HabitsPanel habits={habits} onHabits={onHabits} body={body} goal={goal} />
       <DataPanel body={body} onBody={onBody} onRestored={onRestored} />
     </ScrollView>
   );

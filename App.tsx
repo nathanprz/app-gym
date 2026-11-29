@@ -89,6 +89,7 @@ export default function App() {
                 logs={logs}
                 onDelete={(id) => changeLogs(logs.filter((l) => l.id !== id))}
                 body={body}
+                goal={settings.goal}
                 habits={habits}
                 onHabits={(h) => {
                   setHabits(h);

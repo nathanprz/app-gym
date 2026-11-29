@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type RoutineExercise = { name: string; sets: number; reps?: string; rest?: number; exId?: string };
 export type Routine = { id: string; name: string; exercises: RoutineExercise[] };
-export type SetLog = { reps: number; weight: number; rir?: number };
+export type SetLog = { reps: number; weight: number; rir?: number; restSec?: number };
 export type EntryLog = { name: string; sets: SetLog[] };
 export type WorkoutLog = {
   id: string;
@@ -93,7 +93,7 @@ export function progressionHint(name: string, repsRange: string | undefined, log
   return `Última vez: ${last.sets.map((x) => `${x.weight}×${x.reps}`).join(', ')}. Intenta superar una repetición.`;
 }
 
-export type Habit = { date: string; sleep?: number; protein?: number }; // date = AAAA-MM-DD
+export type Habit = { date: string; sleep?: number; protein?: number; water?: number; calories?: number; energy?: number }; // date = AAAA-MM-DD; water en litros; energy 1–5
 const K_HABITS = 'habits.v1';
 export const loadHabits = () => load<Habit[]>(K_HABITS, []);
 export const saveHabits = (h: Habit[]) => AsyncStorage.setItem(K_HABITS, JSON.stringify(h));

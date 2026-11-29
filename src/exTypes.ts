@@ -46,6 +46,8 @@ export type Exercise = {
   anim: Anim;
   /** Grupos a resaltar además del principal (p. ej. tríceps en un press). */
   hl?: Group[];
+  /** Tipo de movimiento (para la explicación sencilla). */
+  pat?: string;
 };
 
 

@@ -2,3 +2,5 @@
 export const VIDEOS: Record<string, number> = {
 
 };
+
+export const videoFor = (id: string): number | undefined => VIDEOS[id];

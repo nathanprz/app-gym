@@ -268,3 +268,27 @@ export function animBounds(anim: Anim): { cx: number; cy: number; size: number }
   boundsCache.set(anim, out);
   return out;
 }
+
+/** Flecha que muestra hacia dónde se mueve la parte principal del cuerpo (de A hacia B). */
+export function moverArrow(anim: Anim): { from: V; to: V } | null {
+  if (anim.view === 'front') return null;
+  const jA = solve(anim, anim.A);
+  const jB = solve(anim, anim.B);
+  const cands: [V, V][] = [[jA.wrist, jB.wrist], [jA.ankle, jB.ankle], [jA.hip, jB.hip], [jA.sh, jB.sh]];
+  let best: [V, V] | null = null;
+  let bd = 0;
+  for (const [a, b] of cands) {
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d > bd) { bd = d; best = [a, b]; }
+  }
+  if (!best || bd < 10) return null;
+  const [a, b] = best;
+  const u: V = [(b[0] - a[0]) / bd, (b[1] - a[1]) / bd];
+  const n: V = [-u[1], u[0]];
+  const off = 9;
+  const k = 0.18;
+  return {
+    from: [a[0] + u[0] * bd * k + n[0] * off, a[1] + u[1] * bd * k + n[1] * off],
+    to: [b[0] - u[0] * bd * k + n[0] * off, b[1] - u[1] * bd * k + n[1] * off],
+  };
+}
