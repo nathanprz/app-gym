@@ -128,3 +128,49 @@ export function progressIndex(logs: WorkoutLog[]): { pct: number; n: number } | 
 
 /** Clave AAAA-MM-DD de hace `n` días. */
 export const daysAgoKey = (n: number) => dayKey(new Date(Date.now() - n * 86400000));
+
+/** Cuadrícula del mes: semanas (lunes a domingo) con el día y si entrenaste. */
+export function monthGrid(logs: WorkoutLog[], offset = 0): { label: string; weeks: { d: number | null; trained: boolean; today: boolean }[][] } {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const trained = new Set(logs.map((l) => dayKey(new Date(l.date))));
+  const lead = (first.getDay() + 6) % 7;
+  const cells: { d: number | null; trained: boolean; today: boolean }[] = Array.from({ length: lead }, () => ({ d: null, trained: false, today: false }));
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(first.getFullYear(), first.getMonth(), d);
+    cells.push({ d, trained: trained.has(dayKey(dt)), today: dayKey(dt) === dayKey(now) });
+  }
+  while (cells.length % 7) cells.push({ d: null, trained: false, today: false });
+  const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+  const label = first.toLocaleDateString('es', { month: 'long', year: 'numeric' });
+  return { label: label[0].toUpperCase() + label.slice(1), weeks };
+}
+
+/** Entrenos, series y kilos movidos en un mes (offset 0 = este mes, -1 = el anterior). */
+export function monthStats(logs: WorkoutLog[], offset = 0): { sessions: number; sets: number; volume: number } {
+  const now = new Date();
+  const m = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const inMonth = logs.filter((l) => {
+    const d = new Date(l.date);
+    return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
+  });
+  return {
+    sessions: inMonth.length,
+    sets: inMonth.reduce((a, l) => a + l.entries.reduce((b, e) => b + e.sets.length, 0), 0),
+    volume: inMonth.reduce((a, l) => a + volumeKg(l), 0),
+  };
+}
+
+/** Mejor serie (por 1RM estimado) de cada ejercicio. */
+export function personalRecords(logs: WorkoutLog[]): { name: string; weight: number; reps: number; rm: number; date: string }[] {
+  const best = new Map<string, { name: string; weight: number; reps: number; rm: number; date: string }>();
+  for (const l of logs)
+    for (const e of l.entries)
+      for (const s of e.sets) {
+        const rm = est1RM(s);
+        const cur = best.get(e.name);
+        if (!cur || rm > cur.rm) best.set(e.name, { name: e.name, weight: s.weight, reps: s.reps, rm, date: l.date });
+      }
+  return [...best.values()].sort((a, b) => b.rm - a.rm);
+}

@@ -6,84 +6,66 @@ import { C, s } from './theme';
 type Card = { icon: string; color: string; stat: string; statLabel: string; title: string; body: string; ref: string; verified?: boolean; note?: string };
 
 const CARDS: Card[] = [
-  {
-    icon: 'alert-circle', color: '#F2C94C', stat: '0 %', statLabel: 'garantías, 100 % honestidad',
-    title: 'Sobre las promesas de resultados',
-    body: 'Ninguna app puede asegurar un porcentaje fijo de mejora: depende de tu genética, descanso, comida, constancia y punto de partida. Lo que sí hace Forja es aplicar lo que mejor respaldo tiene y medir tu progreso real.',
-    ref: 'Desliza para ver cada principio y su fuente. Las marcadas «verificada» las comprobé en la literatura.',
-  },
-  {
-    icon: 'layers', color: '#B6F23C', stat: '10–20', statLabel: 'series por músculo cada semana',
-    title: 'Más series = más músculo (con límite)',
-    body: 'Hay una relación dosis-respuesta: más series semanales se asocian a más hipertrofia, con rendimientos decrecientes. Forja apunta a ~10–16 series por músculo grande.',
-    ref: 'Schoenfeld, Ogborn & Krieger (2017). Dose-response relationship between weekly resistance training volume and increases in muscle mass. J Sports Sci.', verified: true,
-  },
-  {
-    icon: 'repeat', color: '#6FCF97', stat: '2×', statLabel: 'veces por semana por músculo',
-    title: 'La frecuencia importa menos que el volumen',
-    body: 'Entrenar un músculo 2 veces por semana parece mejor que 1, pero al igualar el volumen total la diferencia es pequeña. Por eso repartimos tus series en 2 o más sesiones sin obsesionarnos.',
-    ref: 'Schoenfeld, Ogborn & Krieger (2016), Sports Med; Schoenfeld, Grgic & Krieger (2019), J Sports Sci.', verified: true,
-  },
-  {
-    icon: 'speedometer', color: '#56CCF2', stat: '1–3', statLabel: 'repeticiones en reserva (RIR)',
-    title: 'Cerca del fallo, no hasta el fallo',
-    body: 'Llegar al fallo muscular no demostró ser superior para la hipertrofia (efecto trivial). Dejar 1–3 repeticiones en reserva da buen estímulo con menos fatiga. Por eso registras el RIR.',
-    ref: 'Refalo et al. (2023). Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy. Sports Med.', verified: true,
-  },
-  {
-    icon: 'swap-vertical', color: '#BB6BD9', stat: '≈ igual', statLabel: 'RIR/RPE vs porcentajes fijos',
-    title: 'Ajustar la carga por sensaciones funciona',
-    body: 'Prescribir la carga por esfuerzo (RIR/RPE) o por velocidad dio ganancias de fuerza similares a los porcentajes fijos. Forja usa tu RIR para sugerirte subir o bajar peso.',
-    ref: 'Hickmott et al. (2022), Sports Med Open (metaanálisis); Helms et al. (2018), Front Physiol (estudio pequeño, ~21 personas).', verified: true,
-  },
-  {
-    icon: 'people', color: '#F2994A', stat: 'Pequeña', statLabel: 'ventaja de ser supervisado',
-    title: 'La supervisión ayuda, sobre todo a la fuerza',
-    body: 'Entrenar supervisado dio una ventaja de pequeña a moderada en fuerza y casi nula en composición corporal. Las guías, avisos y progresión automática de Forja intentan sustituir parte de esa guía.',
-    ref: 'Fisher et al. (2022). The Role of Supervision in Resistance Training: an exploratory systematic review and meta-analysis. Int J Strength Cond.', verified: true,
-  },
-  {
-    icon: 'calendar', color: '#2D9CDB', stat: 'Plan B', statLabel: 'cuándo, dónde y qué si falla',
-    title: 'Planifica tu entreno',
-    body: 'Los planes concretos («el martes a las 18:00 en el gym») y los planes B («si pasa X, hago Y») mejoran la práctica de actividad física. Para eso está «Planificar mi semana».',
-    ref: 'Metaanálisis de ensayos aleatorizados sobre intenciones de implementación y actividad física en adultos (2018); metaanálisis de 92 estudios sobre la brecha intención-conducta (2025). Efectos pequeños a moderados.', verified: true,
-  },
-  {
-    icon: 'flag', color: '#EB5757', stat: 'Meta + registro', statLabel: 'la combinación que más ayuda',
-    title: 'Fíjate metas y mide tu progreso',
-    body: 'Fijar metas de conducta y automonitorizarse se asocian a mejores resultados, sobre todo con retroalimentación. Por eso ves tu meta semanal, tus récords y un resumen al terminar.',
-    ref: 'Michie et al. (2009), Health Psychol; Samdal et al. (2017), Int J Behav Nutr Phys Act (en adultos con sobrepeso; en gente sana puede variar).', verified: true,
-  },
-  {
-    icon: 'analytics', color: '#27AE60', stat: 'Muy distinta', statLabel: 'respuesta entre personas',
-    title: 'No todos responden igual',
-    body: 'Con el mismo programa, la respuesta varía enormemente: de casi nula a muy grande. Parte es medición y azar, pero también real. Por eso Forja te compara contigo mismo, no con otros.',
-    ref: 'Hubal et al. (2005), Med Sci Sports Exerc; Ahtiainen et al. (2016), Age. Interpretar con cautela.', verified: true,
-  },
-  {
-    icon: 'moon', color: '#9B8CFF', stat: '7 h+', statLabel: 'de sueño para adultos',
-    title: 'Dormir poco baja tu fuerza',
-    body: 'Dormir poco perjudica la fuerza máxima, sobre todo en ejercicios compuestos tras varias noches. No encontré una revisión que mida el efecto en hipertrofia, así que no prometemos más.',
-    ref: 'Knowles et al. (2018). Inadequate sleep and muscle strength: implications for resistance training. J Sci Med Sport.', verified: true,
-  },
-  {
-    icon: 'nutrition', color: '#E67E22', stat: '1,6 g/kg', statLabel: 'de proteína al día',
-    title: 'Proteína: hasta ahí llega el beneficio',
-    body: 'Alrededor de 1,6 g por kg de peso es el punto a partir del cual comer más proteína no aportó más masa magra en estudios agrupados. Forja calcula tu objetivo con tu peso.',
-    ref: 'Morton et al. (2018). Br J Sports Med. Punto de quiebre ~1,62 g/kg/día en 49 estudios (1863 personas). Estimación poblacional, no un requisito individual.', verified: true,
-  },
-  {
-    icon: 'resize', color: '#00B8A9', stat: 'Rango completo', statLabel: 'con control en cada repetición',
-    title: 'Recorrido completo',
-    body: 'Entrenar con rango completo, sobre todo con el músculo estirado, tiende a dar igual o más hipertrofia que los rangos parciales. Por eso las fichas insisten en el recorrido y el control.',
-    ref: 'Wolf et al. (2023), Sports Med (metaanálisis). Revisa los detalles en PubMed antes de citarlo.', verified: false,
-  },
-  {
-    icon: 'timer', color: '#F2C94C', stat: '2–3 min', statLabel: 'entre series de ejercicios pesados',
+  { icon: 'trending-up', color: '#B6F23C', stat: '+2,5 kg', statLabel: 'cuando llegues al tope de repeticiones',
+    title: 'Sube el peso poco a poco',
+    body: 'Cuando hagas todas las series con el máximo de repeticiones de tu rango, sube un poquito el peso. Los aumentos pequeños y constantes son los que funcionan.',
+    ref: 'Principio de sobrecarga progresiva (consenso general del entrenamiento de fuerza).' },
+  { icon: 'speedometer', color: '#56CCF2', stat: '1–3', statLabel: 'repeticiones que te sobran al terminar',
+    title: 'No hace falta llegar al límite',
+    body: 'Termina cada serie sabiendo que podías hacer 1 a 3 repeticiones más. Estimula igual y te cansas menos. Anótalo en la casilla RIR.',
+    ref: 'Refalo et al. (2023). Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy. Sports Med.', verified: true },
+  { icon: 'layers', color: '#6FCF97', stat: '10–20', statLabel: 'series por músculo a la semana',
+    title: 'Haz suficientes series',
+    body: 'Para crecer, la mayoría de los músculos necesitan entre 10 y 20 series a la semana. Menos suele ser poco y mucho más da cada vez menos beneficio.',
+    ref: 'Schoenfeld, Ogborn & Krieger (2017). Dose-response relationship between weekly resistance training volume and increases in muscle mass. J Sports Sci.', verified: true },
+  { icon: 'repeat', color: '#F2994A', stat: '2×', statLabel: 'veces por semana cada músculo',
+    title: 'Entrena cada músculo dos veces',
+    body: 'Repartir tus series en dos sesiones a la semana suele dar mejor resultado que hacerlo todo en un solo día.',
+    ref: 'Schoenfeld, Ogborn & Krieger (2016), Sports Med; Schoenfeld, Grgic & Krieger (2019), J Sports Sci.', verified: true },
+  { icon: 'timer', color: '#F2C94C', stat: '2–3 min', statLabel: 'de descanso en ejercicios pesados',
     title: 'Descansa lo suficiente',
-    body: 'Descansar más entre series pesadas suele permitir más repeticiones de calidad. El temporizador de Forja propone el descanso según el tipo de ejercicio.',
-    ref: 'Schoenfeld et al. (2016), J Strength Cond Res. Revisa los detalles en PubMed antes de citarlo.', verified: false,
-  },
+    body: 'Entre series de ejercicios pesados (sentadilla, press, peso muerto) descansa 2 a 3 minutos. En los aislados basta con 1 a 2. Forja te avisa cuando termina.',
+    ref: 'Schoenfeld et al. (2016), J Strength Cond Res. Revisa los detalles en PubMed antes de citarlo.' },
+  { icon: 'moon', color: '#9B8CFF', stat: '7 h+', statLabel: 'de sueño cada noche',
+    title: 'Duerme bien',
+    body: 'Dormir poco baja tu fuerza, sobre todo en los ejercicios pesados. Si dormiste mal, no pasa nada: baja un poco el peso y escucha cómo te sientes.',
+    ref: 'Knowles et al. (2018). Inadequate sleep and muscle strength: implications for resistance training. J Sci Med Sport.', verified: true },
+  { icon: 'nutrition', color: '#E67E22', stat: '1,6 g/kg', statLabel: 'de proteína al día',
+    title: 'Come proteína durante el día',
+    body: 'Lo que cuenta es el total del día, no una hora exacta. Reparte tu proteína en tus comidas: carne, huevo, lácteos, legumbres o lo que prefieras.',
+    ref: 'Morton et al. (2018). Br J Sports Med. Punto de quiebre ~1,62 g/kg/día en 49 estudios (1863 personas). Estimación poblacional, no un requisito individual.', verified: true },
+  { icon: 'resize', color: '#00B8A9', stat: 'Completo', statLabel: 'recorrido en cada repetición',
+    title: 'Mueve el peso por todo el recorrido',
+    body: 'Baja y sube todo lo que tu cuerpo permita, con control. Un recorrido completo suele dar igual o mejores resultados que medias repeticiones.',
+    ref: 'Wolf et al. (2023), Sports Med (metaanálisis). Revisa los detalles en PubMed antes de citarlo.' },
+  { icon: 'shield-checkmark', color: '#27AE60', stat: 'Técnica', statLabel: 'primero, luego el peso',
+    title: 'Primero la técnica',
+    body: 'Si no controlas el movimiento, baja el peso. Si el dolor está en una articulación (no en el músculo), para. Un peso menor bien hecho rinde más.',
+    ref: 'Consenso general en la guía de entrenamiento de fuerza.' },
+  { icon: 'flame', color: '#EB5757', stat: '2–3', statLabel: 'series suaves antes de lo pesado',
+    title: 'Calienta antes de lo pesado',
+    body: 'Antes de un ejercicio pesado haz 2 o 3 series suaves del mismo movimiento. Prepara músculos y articulaciones. No cuentan como series de trabajo.',
+    ref: 'Consenso general en la guía de entrenamiento de fuerza.' },
+  { icon: 'create', color: '#2D9CDB', stat: 'Anota', statLabel: 'peso, repeticiones y cómo te sentiste',
+    title: 'Lo que se anota, mejora',
+    body: 'Registrar tus entrenos te muestra si de verdad progresas y qué te conviene cambiar. Forja guarda todo en tu celular.',
+    ref: 'Michie et al. (2009), Health Psychol; Samdal et al. (2017), Int J Behav Nutr Phys Act (en adultos con sobrepeso; en gente sana puede variar).', verified: true },
+  { icon: 'calendar', color: '#BB6BD9', stat: 'Plan B', statLabel: 'cuándo, dónde y qué si falla',
+    title: 'Decide cuándo vas a entrenar',
+    body: 'Elige tus días y tu hora, y piensa un plan B («si salgo tarde, hago la versión corta»). Los planes concretos ayudan a cumplir.',
+    ref: 'Metaanálisis de ensayos aleatorizados sobre intenciones de implementación y actividad física en adultos (2018); metaanálisis de 92 estudios sobre la brecha intención-conducta (2025). Efectos pequeños a moderados.', verified: true },
+  { icon: 'people', color: '#F2994A', stat: 'Pide ayuda', statLabel: 'si dudas de tu técnica',
+    title: 'Que alguien revise tu técnica',
+    body: 'Si puedes, pide a un entrenador que mire un par de ejercicios. Entrenar con supervisión ayuda, sobre todo a ganar fuerza.',
+    ref: 'Fisher et al. (2022). The Role of Supervision in Resistance Training: an exploratory systematic review and meta-analysis. Int J Strength Cond.', verified: true },
+  { icon: 'analytics', color: '#27AE60', stat: 'Tú vs. tú', statLabel: 'compárate con tu punto de partida',
+    title: 'No te compares con otros',
+    body: 'Cada persona responde distinto al mismo entrenamiento. Lo importante es cómo vas tú respecto a ti hace un mes.',
+    ref: 'Hubal et al. (2005), Med Sci Sports Exerc; Ahtiainen et al. (2016), Age. Interpretar con cautela.', verified: true },
+  { icon: 'leaf', color: '#56CCF2', stat: 'Respira', statLabel: 'suelta el aire al esforzarte',
+    title: 'No aguantes la respiración',
+    body: 'Suelta el aire cuando haces la parte difícil del movimiento y toma aire cuando vuelves. Respirar bien te da más control.',
+    ref: 'Consenso general en la guía de entrenamiento de fuerza.' },
 ];
 
 export default function ScienceCards() {
@@ -100,7 +82,7 @@ export default function ScienceCards() {
 
   return (
     <View>
-      <Text style={[s.dim, { paddingHorizontal: 16, marginBottom: 10 }]}>Desliza para ver cada idea ›</Text>
+      <Text style={[s.dim, { paddingHorizontal: 16, marginBottom: 10 }]}>Desliza para ver más tips ›</Text>
       <FlatList
         ref={ref}
         data={CARDS}
@@ -138,7 +120,7 @@ export default function ScienceCards() {
               <TouchableOpacity onPress={() => setShowRef(showRef === index ? null : index)} style={[s.row, { gap: 6 }]}>
                 <Ionicons name={item.verified ? 'shield-checkmark' : 'book'} size={16} color={item.verified ? C.accent : C.dim} />
                 <Text style={{ color: item.verified ? C.accent : C.dim, fontWeight: '700', fontSize: 13 }}>
-                  {showRef === index ? 'Ocultar fuente' : item.verified ? 'Ver fuente · verificada' : 'Ver fuente'}
+                  {showRef === index ? 'Ocultar' : item.verified ? 'Por qué funciona · fuente verificada' : 'Por qué funciona'}
                 </Text>
               </TouchableOpacity>
             </View>

@@ -3,9 +3,13 @@ import { Alert, ScrollView, Text, TextInput, TouchableOpacity, Vibration, View }
 import { Ionicons } from '@expo/vector-icons';
 import { useKeepAwake } from 'expo-keep-awake';
 import ExerciseDetail from './ExerciseDetail';
+import Figure, { muscleGroups } from './Figure';
 import PlateCalculator from './PlateCalculator';
 import { byId, byName } from './exercises';
-import { EntryLog, Routine, WorkoutLog, progressionHint, uid } from './store';
+import { Exercise } from './exTypes';
+import { askRestPermission, cancelRestAlert, scheduleRestAlert } from './restAlert';
+import { EntryLog, Routine, RoutineExercise, WorkoutLog, progressionHint, uid } from './store';
+import { alternativesFor } from './substitutes';
 import { warmupSets } from './tools';
 import { C, s } from './theme';
 
@@ -16,11 +20,13 @@ const REST_OPTIONS = [60, 90, 120, 180];
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 const num = (v: string) => Number(v.replace(',', '.')) || 0;
 
-type Props = { routine: Routine; logs: WorkoutLog[]; onFinish: (log: WorkoutLog) => void; onCancel: () => void };
+type Props = { routine: Routine; logs: WorkoutLog[]; myEquipment: string[]; expert?: boolean; onFinish: (log: WorkoutLog) => void; onCancel: () => void };
 
-export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Props) {
+export default function WorkoutScreen({ routine, logs, myEquipment, expert, onFinish, onCancel }: Props) {
   useKeepAwake();
 
+  // Copia local del plan: permite sustituir un ejercicio solo en este entreno.
+  const [plans, setPlans] = useState<RoutineExercise[]>(routine.exercises);
   const [entries, setEntries] = useState<EntryState[]>(() => {
     const recent = [...logs].sort((a, b) => b.date.localeCompare(a.date));
     return routine.exercises.map((ex) => {
@@ -37,24 +43,56 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
 
   const startRef = useRef(0);
   const lastDoneAt = useRef<number | null>(null);
+  const alertId = useRef<string | null>(null);
+  const asked = useRef(false);
   const [elapsed, setElapsed] = useState(0);
   const [restLen, setRestLen] = useState(90);
-  const [rest, setRest] = useState(0);
+  const [restEnd, setRestEnd] = useState<number | null>(null);
+  const [now, setNow] = useState(0);
   const [infoId, setInfoId] = useState<string | null>(null);
   const [showPlates, setShowPlates] = useState(false);
   const [warm, setWarm] = useState<number | null>(null);
+  const [subFor, setSubFor] = useState<number | null>(null);
 
   useEffect(() => {
     startRef.current = Date.now();
     const t = setInterval(() => {
+      setNow(Date.now());
       setElapsed(Math.floor((Date.now() - startRef.current) / 1000));
-      setRest((r) => {
-        if (r === 1) Vibration.vibrate([0, 400, 150, 400]);
-        return r > 0 ? r - 1 : 0;
-      });
     }, 1000);
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      cancelRestAlert(alertId.current);
+    };
   }, []);
+
+  const rest = restEnd ? Math.max(0, Math.ceil((restEnd - now) / 1000)) : 0;
+  const vibrated = useRef(false);
+  useEffect(() => {
+    if (restEnd && rest === 0 && !vibrated.current) {
+      vibrated.current = true;
+      Vibration.vibrate([0, 400, 150, 400]);
+      setRestEnd(null);
+    }
+  }, [rest, restEnd]);
+
+  const stopRest = () => {
+    setRestEnd(null);
+    cancelRestAlert(alertId.current);
+    alertId.current = null;
+  };
+
+  const startRest = async (secs: number, ei: number) => {
+    vibrated.current = false;
+    setNow(Date.now());
+    setRestEnd(Date.now() + secs * 1000);
+    cancelRestAlert(alertId.current);
+    if (!asked.current) {
+      asked.current = true;
+      await askRestPermission();
+    }
+    alertId.current = await scheduleRestAlert(secs, `Toca otra serie de ${entries[ei]?.name ?? 'tu ejercicio'}.`);
+  };
 
   const update = (ei: number, si: number, patch: Partial<SetState>) =>
     setEntries((prev) => prev.map((e, i) => (i !== ei ? e : { ...e, sets: e.sets.map((x, j) => (j === si ? { ...x, ...patch } : x)) })));
@@ -62,12 +100,11 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
   const toggle = (ei: number, si: number) => {
     const wasDone = entries[ei].sets[si].done;
     if (!wasDone) {
-      // Descanso real: tiempo desde la serie anterior (si fue hace menos de 15 min)
-      const now = Date.now();
-      const gap = lastDoneAt.current ? Math.round((now - lastDoneAt.current) / 1000) : undefined;
-      lastDoneAt.current = now;
+      const t = Date.now();
+      const gap = lastDoneAt.current ? Math.round((t - lastDoneAt.current) / 1000) : undefined;
+      lastDoneAt.current = t;
       update(ei, si, { done: true, restSec: gap !== undefined && gap < 900 ? gap : undefined });
-      setRest(routine.exercises[ei]?.rest ?? restLen);
+      startRest(plans[ei]?.rest ?? restLen, ei);
     } else update(ei, si, { done: false, restSec: undefined });
   };
 
@@ -79,6 +116,12 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
         return { ...e, sets: [...e.sets, { weight: last?.weight ?? '', reps: last?.reps ?? '', rir: '', done: false }] };
       }),
     );
+
+  const substitute = (ei: number, ex: Exercise) => {
+    setPlans((p) => p.map((x, i) => (i === ei ? { ...x, name: ex.name, exId: ex.id } : x)));
+    setEntries((p) => p.map((e, i) => (i === ei ? { ...e, name: ex.name } : e)));
+    setSubFor(null);
+  };
 
   const totalSets = entries.reduce((a, e) => a + e.sets.length, 0);
   const doneSets = entries.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0);
@@ -94,18 +137,53 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
       Alert.alert('Nada que guardar', 'Marca al menos una serie como hecha con la casilla ✓.');
       return;
     }
+    stopRest();
     onFinish({ id: uid(), date: new Date().toISOString(), routineName: routine.name, durationSec: elapsed, entries: logEntries });
   };
 
   const cancel = () =>
     Alert.alert('Salir', '¿Descartar este entreno?', [
       { text: 'Seguir', style: 'cancel' },
-      { text: 'Descartar', style: 'destructive', onPress: onCancel },
+      { text: 'Descartar', style: 'destructive', onPress: () => { stopRest(); onCancel(); } },
     ]);
 
   if (showPlates) return <PlateCalculator onClose={() => setShowPlates(false)} />;
   const info = infoId ? byId(infoId) : undefined;
-  if (info) return <ExerciseDetail ex={info} onClose={() => setInfoId(null)} />;
+  if (info) return <ExerciseDetail ex={info} expert={expert} onClose={() => setInfoId(null)} />;
+
+  if (subFor !== null) {
+    const cur = plans[subFor]?.exId ? byId(plans[subFor].exId as string) : byName(entries[subFor].name);
+    const alt = cur ? alternativesFor(cur, myEquipment) : { list: [], relaxed: false };
+    return (
+      <View style={s.screen}>
+        <View style={[s.row, { padding: 12, justifyContent: 'space-between' }]}>
+          <TouchableOpacity onPress={() => setSubFor(null)} style={[s.btnGhost, s.row, { gap: 4 }]}>
+            <Ionicons name="chevron-back" size={16} color={C.text} />
+            <Text style={s.btnGhostText}>Volver</Text>
+          </TouchableOpacity>
+          <Text style={s.h2}>Sustituir ejercicio</Text>
+          <View style={{ width: 80 }} />
+        </View>
+        <ScrollView contentContainerStyle={s.pad}>
+          <Text style={[s.dim, { marginBottom: 10, lineHeight: 19 }]}>
+            {cur ? `Alternativas a «${cur.name}» que trabajan lo mismo.` : 'Este ejercicio es propio: no tengo alternativas sugeridas.'}
+            {alt.relaxed && alt.list.length ? ' No encontré con tu equipo marcado, te muestro otras opciones de la misma zona.' : ''}
+          </Text>
+          {alt.list.map((e) => (
+            <TouchableOpacity key={e.id} style={[s.card, s.row, { gap: 12, padding: 10 }]} onPress={() => substitute(subFor, e)}>
+              <Figure anim={e.anim} groups={muscleGroups(e)} size={72} playing={false} still={1} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.h2}>{e.name}</Text>
+                <Text style={[s.dim, { marginTop: 2 }]}>{e.primary[0]}</Text>
+              </View>
+              <Text style={{ color: C.accent, fontWeight: '800' }}>Usar</Text>
+            </TouchableOpacity>
+          ))}
+          <Text style={[s.dim, { marginTop: 4, lineHeight: 18, fontSize: 12 }]}>El cambio vale solo para este entreno. Tu rutina guardada no se modifica.</Text>
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={s.screen}>
@@ -118,8 +196,8 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
               <Text style={{ color: C.accent, fontSize: 12 }}>Calculadora de discos</Text>
             </TouchableOpacity>
           </View>
-          {rest > 0 ? (
-            <TouchableOpacity onPress={() => setRest(0)} style={{ alignItems: 'center' }}>
+          {restEnd ? (
+            <TouchableOpacity onPress={stopRest} style={{ alignItems: 'center' }}>
               <Text style={{ color: C.accent, fontSize: 30, fontWeight: '800' }}>{fmt(rest)}</Text>
               <Text style={s.dim}>descanso · toca para saltar</Text>
             </TouchableOpacity>
@@ -143,13 +221,14 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
 
       <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
         {entries.map((e, ei) => {
-          const plan = routine.exercises[ei];
+          const plan = plans[ei];
           const exId = plan?.exId ?? byName(e.name)?.id;
+          const cat = exId ? byId(exId) : undefined;
           const done = e.sets.filter((x) => x.done).length;
           const hint = progressionHint(e.name, plan?.reps, logs);
           const finished = done >= e.sets.length && e.sets.length > 0;
           return (
-            <View key={e.name + ei} style={[s.card, finished && { borderColor: C.accent }]}>
+            <View key={ei} style={[s.card, finished && { borderColor: C.accent }]}>
               <View style={[s.row, { justifyContent: 'space-between' }]}>
                 <Text style={[s.h2, { flex: 1 }]}>{e.name}</Text>
                 {exId && (
@@ -161,9 +240,7 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
               </View>
 
               <View style={[s.row, { justifyContent: 'space-between', marginTop: 8 }]}>
-                <Text style={s.dim}>
-                  Objetivo: {plan?.sets ?? e.sets.length} series{plan?.reps ? ` × ${plan.reps} reps` : ''}
-                </Text>
+                <Text style={s.dim}>Objetivo: {plan?.sets ?? e.sets.length} series{plan?.reps ? ` × ${plan.reps} reps` : ''}</Text>
                 <View style={[s.row, { gap: 4 }]}>
                   {e.sets.map((x, i) => (
                     <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: x.done ? C.accent : 'transparent', borderWidth: 2, borderColor: x.done ? C.accent : C.dim }} />
@@ -198,12 +275,18 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
                 ))}
               </View>
 
-              <View style={[s.row, { gap: 8, marginTop: 10 }]}>
-                <TouchableOpacity style={[s.btnGhost, s.row, { flex: 1, gap: 6, justifyContent: 'center' }]} onPress={() => addSet(ei)}>
+              <View style={[s.row, { gap: 8, marginTop: 10, flexWrap: 'wrap' }]}>
+                <TouchableOpacity style={[s.btnGhost, s.row, { gap: 6 }]} onPress={() => addSet(ei)}>
                   <Ionicons name="add" size={18} color={C.text} />
-                  <Text style={s.btnGhostText}>Añadir serie</Text>
+                  <Text style={s.btnGhostText}>Serie</Text>
                 </TouchableOpacity>
-                {(plan?.exId ? byId(plan.exId)?.compound : byName(e.name)?.compound) && (
+                {cat && (
+                  <TouchableOpacity style={[s.btnGhost, s.row, { gap: 6 }]} onPress={() => setSubFor(ei)}>
+                    <Ionicons name="swap-horizontal" size={18} color={C.text} />
+                    <Text style={s.btnGhostText}>Sustituir</Text>
+                  </TouchableOpacity>
+                )}
+                {cat?.compound && (
                   <TouchableOpacity style={[s.btnGhost, s.row, { gap: 6 }]} onPress={() => setWarm(warm === ei ? null : ei)}>
                     <Ionicons name="help-circle-outline" size={18} color={C.text} />
                     <Text style={s.btnGhostText}>Calentamiento</Text>
@@ -212,9 +295,7 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
               </View>
               {warm === ei && (
                 <View style={{ marginTop: 8, backgroundColor: C.card2, borderRadius: 10, padding: 10 }}>
-                  <Text style={{ color: C.text, lineHeight: 20 }}>
-                    Antes de la serie pesada, haz 2–3 series suaves para preparar músculos y articulaciones. No cuentan como series del ejercicio.
-                  </Text>
+                  <Text style={{ color: C.text, lineHeight: 20 }}>Antes de la serie pesada, haz 2–3 series suaves para preparar músculos y articulaciones. No cuentan como series del ejercicio.</Text>
                   <Text style={{ color: C.accent, marginTop: 6, fontWeight: '700' }}>
                     {warmupSets(num(e.sets[0]?.weight ?? '')).map((w) => `${w.weight} kg × ${w.reps}`).join('  →  ') || 'Con este peso basta con 1–2 series ligeras (la barra sola o poco peso).'}
                   </Text>

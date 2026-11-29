@@ -69,6 +69,10 @@ export type Settings = {
   time?: string;
   place?: string;
   ifThen?: string;
+  /** Modo de uso: principiante (con todas las guías) o experto (más limpio). */
+  mode?: 'principiante' | 'experto';
+  /** Notas personales por máquina (ajustes de asiento, pin, etc.). */
+  machineNotes?: Record<string, string>;
 };
 export const DEFAULT_SETTINGS: Settings = { equipment: [], days: 3, goal: 'hipertrofia', level: 'principiante' };
 const K_SETTINGS = 'settings.v1';

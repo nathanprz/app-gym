@@ -35,6 +35,7 @@ Las recomendaciones se basan en investigación sobre entrenamiento de fuerza y s
 - Cifrado en tránsito / solicitud de borrado: no aplican; el usuario borra los datos desinstalando la app o desde Ajustes de Android.
 - Público objetivo: mayores de 13 años (recomendado 18+ por la parte de entrenamiento).
 - Anuncios: No. Compras: No.
+- Permisos: notificaciones (solo para avisar el fin del descanso; se piden al usar el temporizador).
 
 ## Cuestionario de contenido
 - Aplicación de salud/fitness sin funciones médicas ni diagnósticos. Si Play Console pregunta por "funciones de salud", indica "seguimiento de actividad física / registro de entrenamientos".

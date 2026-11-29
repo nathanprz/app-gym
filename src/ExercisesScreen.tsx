@@ -5,9 +5,9 @@ import { ExerciseList } from './ExercisePicker';
 import { Exercise } from './exTypes';
 import { s } from './theme';
 
-export default function ExercisesScreen({ myEquipment }: { myEquipment: string[] }) {
+export default function ExercisesScreen({ myEquipment, expert }: { myEquipment: string[]; expert?: boolean }) {
   const [open, setOpen] = useState<Exercise | null>(null);
-  if (open) return <ExerciseDetail ex={open} onClose={() => setOpen(null)} />;
+  if (open) return <ExerciseDetail ex={open} expert={expert} onClose={() => setOpen(null)} />;
   return (
     <View style={s.screen}>
       <ExerciseList myEquipment={myEquipment} onPick={setOpen} header={<Text style={s.h1}>Ejercicios</Text>} />

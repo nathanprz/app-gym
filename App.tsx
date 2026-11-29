@@ -62,6 +62,8 @@ export default function App() {
         <WorkoutScreen
           routine={active}
           logs={logs}
+          myEquipment={settings.equipment}
+          expert={settings.mode === 'experto'}
           onCancel={() => setActive(null)}
           onFinish={(log) => {
             setSummary({ log, before: logs });
@@ -73,17 +75,10 @@ export default function App() {
       ) : (
         <>
           <View style={{ flex: 1 }}>
-            {tab === 'routines' && <RoutinesScreen routines={routines} myEquipment={settings.equipment} onChange={changeRoutines} onStart={setActive} header={<PlanCard settings={settings} onSettings={changeSettings} logs={logs} />} />}
-            {tab === 'exercises' && <ExercisesScreen myEquipment={settings.equipment} />}
+            {tab === 'routines' && <RoutinesScreen routines={routines} settings={settings} onSettings={changeSettings} onChange={changeRoutines} onStart={setActive} header={<PlanCard settings={settings} onSettings={changeSettings} logs={logs} />} />}
+            {tab === 'exercises' && <ExercisesScreen myEquipment={settings.equipment} expert={settings.mode === 'experto'} />}
             {tab === 'gym' && (
-              <MyGymScreen
-                settings={settings}
-                onSettings={changeSettings}
-                onApply={(r) => {
-                  changeRoutines([...routines, ...r]);
-                  setTab('routines');
-                }}
-              />
+              <MyGymScreen settings={settings} onSettings={changeSettings} />
             )}
             {tab === 'progress' && <ProgressScreen
                 logs={logs}

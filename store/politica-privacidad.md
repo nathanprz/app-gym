@@ -12,6 +12,10 @@ Forja guarda, únicamente en tu dispositivo, la información que tú escribes: t
 - No envía tus datos a ningún servidor ni a terceros.
 - No muestra anuncios ni usa herramientas de analítica o rastreo.
 - No accede a tu ubicación, contactos, cámara ni micrófono.
+- Si lo permites, usa notificaciones locales del propio teléfono solo para avisarte cuando termina tu descanso entre series. No se envía nada a ningún servidor.
+
+## Compartir rutinas
+La función «Compartir» genera un texto con tu rutina (nombres de ejercicios, series y repeticiones) y abre el menú de compartir de Android. Tú eliges con quién compartirlo. Forja no lo recibe.
 
 ## Copias de seguridad
 La función "Exportar" abre el menú de compartir de Android para que tú decidas dónde guardar o enviar la copia (por ejemplo, tus notas o tu correo). Lo que hagas con ese texto es responsabilidad tuya; Forja no lo recibe.

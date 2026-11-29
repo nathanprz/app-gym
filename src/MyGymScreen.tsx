@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Figure, { muscleGroups } from './Figure';
 import { ALL_EQUIPMENT, EQUIPMENT_GROUPS, PRESETS } from './equipment';
 import { EXERCISES, byId } from './exercises';
-import { MACHINES } from './machines';
-import { GOAL_LABEL, buildPlan } from './planner';
-import { Goal, Level, Routine, Settings } from './store';
+import { AJUSTES, MACHINES } from './machines';
+import { Settings } from './store';
 import { C, s } from './theme';
 
-type Props = { settings: Settings; onSettings: (x: Settings) => void; onApply: (r: Routine[]) => void };
+type Props = { settings: Settings; onSettings: (x: Settings) => void };
 
 function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
@@ -30,7 +29,7 @@ function Thumb({ id, size }: { id: string; size: number }) {
   );
 }
 
-function EquipCard({ id, name, on, onToggle }: { id: string; name: string; on: boolean; onToggle: () => void }) {
+function EquipCard({ id, name, on, onToggle, note, onNote }: { id: string; name: string; on: boolean; onToggle: () => void; note?: string; onNote: (t: string) => void }) {
   const [open, setOpen] = useState(false);
   const m = MACHINES[id];
   const ex = m?.ex ? byId(m.ex) : undefined;
@@ -64,6 +63,19 @@ function EquipCard({ id, name, on, onToggle }: { id: string; name: string; on: b
           {m.uso.map((u, i) => (
             <Text key={i} style={[s.text, { marginBottom: 5, lineHeight: 21 }]}>{i + 1}. {u}</Text>
           ))}
+          {!!AJUSTES[id] && (
+            <>
+              <Text style={[s.h2, { marginTop: 12, marginBottom: 6 }]}>Ajusta esto antes de usarla</Text>
+              {AJUSTES[id].map((u, i) => (
+                <View key={i} style={[s.row, { alignItems: 'flex-start', gap: 8, marginBottom: 4 }]}>
+                  <Ionicons name="options-outline" size={16} color={C.accent} style={{ marginTop: 3 }} />
+                  <Text style={[s.text, { flex: 1, lineHeight: 21 }]}>{u}</Text>
+                </View>
+              ))}
+            </>
+          )}
+          <Text style={[s.h2, { marginTop: 12, marginBottom: 6 }]}>Mis ajustes</Text>
+          <TextInput style={[s.input, { minHeight: 56, textAlignVertical: 'top' }]} multiline value={note ?? ''} onChangeText={onNote} placeholder="Ej: asiento en 4, respaldo en 3, pin en 40 kg" placeholderTextColor={C.dim} />
           {!!m.ojo && (
             <View style={[s.row, { gap: 8, marginTop: 6, alignItems: 'flex-start' }]}>
               <Ionicons name="warning-outline" size={18} color="#F2C94C" />
@@ -88,8 +100,7 @@ function EquipCard({ id, name, on, onToggle }: { id: string; name: string; on: b
   );
 }
 
-export default function MyGymScreen({ settings, onSettings, onApply }: Props) {
-  const [preview, setPreview] = useState<{ routines: Routine[]; notes: string[] } | null>(null);
+export default function MyGymScreen({ settings, onSettings }: Props) {
   const [open, setOpen] = useState<string | null>(EQUIPMENT_GROUPS[0].title);
   const [q, setQ] = useState('');
   const have = ALL_EQUIPMENT.filter((i) => settings.equipment.includes(i.id));
@@ -97,28 +108,15 @@ export default function MyGymScreen({ settings, onSettings, onApply }: Props) {
   const found = q.trim() ? ALL_EQUIPMENT.filter((i) => norm(i.name + ' ' + (MACHINES[i.id]?.desc ?? '')).includes(norm(q))) : [];
   const sameSet = (ids: string[]) => ids.length === settings.equipment.length && ids.every((x) => settings.equipment.includes(x));
 
+  const setNote = (id: string, t: string) => onSettings({ ...settings, machineNotes: { ...(settings.machineNotes ?? {}), [id]: t } });
   const toggle = (id: string) =>
     onSettings({ ...settings, equipment: settings.equipment.includes(id) ? settings.equipment.filter((x) => x !== id) : [...settings.equipment, id] });
-
-  const apply = () => {
-    if (!preview) return;
-    Alert.alert('Agregar al plan', 'Se agregarán estas rutinas a las que ya tienes. ¿Continuar?', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Agregar',
-        onPress: () => {
-          onApply(preview.routines);
-          setPreview(null);
-        },
-      },
-    ]);
-  };
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
       <Text style={s.h1}>Mi gym</Text>
       <Text style={[s.dim, { marginBottom: 12, lineHeight: 19 }]}>
-        Marca lo que tiene tu gimnasio. Toca una máquina para ver cómo es y cómo se usa. Con eso la app te sugiere rutinas.
+        Marca lo que tiene tu gimnasio. Toca una máquina para ver cómo es y cómo se usa. Con eso la app sabe qué ejercicios puedes hacer.
       </Text>
 
       <View style={[s.card, { borderColor: C.accent }]}>
@@ -159,7 +157,7 @@ export default function MyGymScreen({ settings, onSettings, onApply }: Props) {
       {q.trim() ? (
         <>
           <Text style={[s.dim, { marginBottom: 8 }]}>{found.length} resultados</Text>
-          {found.map((it) => <EquipCard key={it.id} id={it.id} name={it.name} on={settings.equipment.includes(it.id)} onToggle={() => toggle(it.id)} />)}
+          {found.map((it) => <EquipCard key={it.id} id={it.id} name={it.name} on={settings.equipment.includes(it.id)} onToggle={() => toggle(it.id)} note={settings.machineNotes?.[it.id]} onNote={(t) => setNote(it.id, t)} />)}
         </>
       ) : (
         <>
@@ -176,61 +174,13 @@ export default function MyGymScreen({ settings, onSettings, onApply }: Props) {
                 <Ionicons name={isOpen ? 'chevron-up' : 'chevron-down'} size={18} color={C.dim} />
               </View>
             </TouchableOpacity>
-            {isOpen && g.items.map((it) => <EquipCard key={it.id} id={it.id} name={it.name} on={settings.equipment.includes(it.id)} onToggle={() => toggle(it.id)} />)}
+            {isOpen && g.items.map((it) => <EquipCard key={it.id} id={it.id} name={it.name} on={settings.equipment.includes(it.id)} onToggle={() => toggle(it.id)} note={settings.machineNotes?.[it.id]} onNote={(t) => setNote(it.id, t)} />)}
           </View>
         );
       })}
         </>
       )}
 
-      <Text style={[s.h2, { marginVertical: 8 }]}>Días por semana</Text>
-      <View style={[s.row, { gap: 8 }]}>
-        {[2, 3, 4, 5, 6].map((d) => (
-          <Chip key={d} label={String(d)} on={settings.days === d} onPress={() => onSettings({ ...settings, days: d })} />
-        ))}
-      </View>
-
-      <Text style={[s.h2, { marginVertical: 8 }]}>Objetivo</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {(Object.keys(GOAL_LABEL) as Goal[]).map((g) => (
-          <Chip key={g} label={GOAL_LABEL[g]} on={settings.goal === g} onPress={() => onSettings({ ...settings, goal: g })} />
-        ))}
-      </View>
-
-      <Text style={[s.h2, { marginVertical: 8 }]}>Nivel</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {(['principiante', 'intermedio', 'avanzado'] as Level[]).map((l) => (
-          <Chip key={l} label={l[0].toUpperCase() + l.slice(1)} on={settings.level === l} onPress={() => onSettings({ ...settings, level: l })} />
-        ))}
-      </View>
-
-      <TouchableOpacity style={[s.btn, { marginTop: 20 }]} onPress={() => setPreview(buildPlan(settings))}>
-        <Text style={s.btnText}>Sugerirme una rutina con mi equipo</Text>
-      </TouchableOpacity>
-
-      {preview && (
-        <View style={{ marginTop: 16 }}>
-          <Text style={s.h2}>Plan semanal sugerido</Text>
-          {preview.routines.map((r) => (
-            <View key={r.id} style={[s.card, { marginTop: 10 }]}>
-              <Text style={s.h2}>{r.name}</Text>
-              {r.exercises.map((e, i) => (
-                <Text key={i} style={[s.text, { marginTop: 4 }]}>{e.name} — {e.sets}×{e.reps}</Text>
-              ))}
-              {!r.exercises.length && <Text style={s.dim}>Sin ejercicios disponibles con tu equipo.</Text>}
-            </View>
-          ))}
-          <View style={s.card}>
-            <Text style={[s.h2, { marginBottom: 6 }]}>Notas</Text>
-            {preview.notes.map((n, i) => (
-              <Text key={i} style={[s.dim, { marginBottom: 4, lineHeight: 19 }]}>• {n}</Text>
-            ))}
-          </View>
-          <TouchableOpacity style={s.btn} onPress={apply}>
-            <Text style={s.btnText}>Agregar a mis rutinas</Text>
-          </TouchableOpacity>
-        </View>
-      )}
     </ScrollView>
   );
 }

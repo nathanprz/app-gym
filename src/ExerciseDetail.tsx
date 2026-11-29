@@ -4,22 +4,28 @@ import { Ionicons } from '@expo/vector-icons';
 import Figure, { muscleGroups } from './Figure';
 import VideoClip from './VideoClip';
 import { equipName } from './equipment';
+import { setupLines } from './machines';
 import { Exercise, GROUP_NAMES } from './exTypes';
 import { BREATH, SIMPLE } from './simple';
 import { videoFor } from './videos';
 import { C, s } from './theme';
 
-function Section({ title, items, color, bullet = true }: { title: string; items: string[]; color?: string; bullet?: boolean }) {
+function Section({ title, items, color, bullet = true, collapsible = false }: { title: string; items: string[]; color?: string; bullet?: boolean; collapsible?: boolean }) {
+  const [open, setOpen] = useState(!collapsible);
   if (!items.length) return null;
   return (
     <View style={[s.card, { marginBottom: 10 }]}>
-      <Text style={[s.h2, { marginBottom: 6, color: color ?? C.text }]}>{title}</Text>
-      {items.map((t, i) => (
-        <Text key={i} style={[s.text, { marginBottom: 5, lineHeight: 21 }]}>
-          {bullet ? '• ' : ''}
-          {t}
-        </Text>
-      ))}
+      <TouchableOpacity disabled={!collapsible} onPress={() => setOpen((v) => !v)} style={[s.row, { justifyContent: 'space-between' }]}>
+        <Text style={[s.h2, { color: color ?? C.text }]}>{title}</Text>
+        {collapsible && <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={C.dim} />}
+      </TouchableOpacity>
+      {open &&
+        items.map((t, i) => (
+          <Text key={i} style={[s.text, { marginTop: i === 0 ? 8 : 0, marginBottom: 5, lineHeight: 21 }]}>
+            {bullet ? '• ' : ''}
+            {t}
+          </Text>
+        ))}
     </View>
   );
 }
@@ -41,7 +47,7 @@ function Step({ n, icon, title, text }: { n: number; icon: string; title: string
   );
 }
 
-export default function ExerciseDetail({ ex, onClose }: { ex: Exercise; onClose: () => void }) {
+export default function ExerciseDetail({ ex, onClose, expert = false }: { ex: Exercise; onClose: () => void; expert?: boolean }) {
   const [slow, setSlow] = useState(false);
   const [playing, setPlaying] = useState(true);
   const { width } = useWindowDimensions();
@@ -83,7 +89,7 @@ export default function ExerciseDetail({ ex, onClose }: { ex: Exercise; onClose:
           </Text>
         </View>
 
-        {simple && (
+        {simple && !expert && (
           <View style={[s.card, { borderColor: C.accent }]}>
             <Text style={[s.h2, { marginBottom: 12 }]}>En 3 pasos</Text>
             <Step n={1} icon="body" title="Colócate así" text={simple.pos} />
@@ -95,6 +101,18 @@ export default function ExerciseDetail({ ex, onClose }: { ex: Exercise; onClose:
             </View>
           </View>
         )}
+
+        <Section
+          title="Antes de empezar"
+          collapsible={expert}
+          items={[
+            ...setupLines(ex.equip, equipName).flatMap((x) => [`${x.name}:`, ...x.lines.map((l) => `   – ${l}`)]),
+            `Peso para empezar: elige uno con el que puedas hacer las repeticiones dejando 2–3 en reserva. Mejor ligero al principio.`,
+            `Deberías sentir el trabajo en: ${ex.primary.join(', ')}.`,
+            'Si el dolor está en una articulación (no en el músculo), para y baja el peso.',
+          ]}
+          bullet={false}
+        />
 
         <View style={s.card}>
           <Text style={s.dim}>MÚSCULO PRINCIPAL</Text>
@@ -109,11 +127,11 @@ export default function ExerciseDetail({ ex, onClose }: { ex: Exercise; onClose:
           <Text style={s.text}>{ex.equip.length ? ex.equip.map(equipName).join(' + ') : 'Peso corporal'}</Text>
         </View>
 
-        <Section title="Detalle paso a paso" items={ex.steps.map((t, i) => `${i + 1}. ${t}`)} bullet={false} />
-        <Section title="Claves de técnica" items={ex.cues} />
-        <Section title="Errores comunes" items={ex.mistakes} color={C.danger} />
-        <Section title="Cómo evitar lesiones" items={ex.safety} />
-        <Section title="Para sacarle más provecho" items={ex.optimize} color={C.accent} />
+        <Section title="Detalle paso a paso" items={ex.steps.map((t, i) => `${i + 1}. ${t}`)} bullet={false} collapsible={expert} />
+        <Section title="Claves de técnica" items={ex.cues} collapsible={expert} />
+        <Section title="Errores comunes" items={ex.mistakes} color={C.danger} collapsible={expert} />
+        <Section title="Cómo evitar lesiones" items={ex.safety} collapsible={expert} />
+        <Section title="Para sacarle más provecho" items={ex.optimize} color={C.accent} collapsible={expert} />
 
         <View style={[s.card, { backgroundColor: C.card2 }]}>
           <View style={[s.row, { gap: 8, alignItems: 'flex-start' }]}>

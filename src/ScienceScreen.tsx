@@ -3,20 +3,18 @@ import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ScienceCards from './ScienceCards';
 import ScienceGlossary from './ScienceGlossary';
-import ScienceMyths from './ScienceMyths';
 import ScienceTools from './ScienceTools';
 import { C, s } from './theme';
 
-type Tab = 'ideas' | 'tools' | 'myths' | 'gloss';
+type Tab = 'tips' | 'tools' | 'gloss';
 const TABS: [Tab, string, string][] = [
-  ['ideas', 'Ideas', 'bulb'],
+  ['tips', 'Tips', 'bulb'],
   ['tools', 'Herramientas', 'calculator'],
-  ['myths', 'Mitos', 'help-circle'],
   ['gloss', 'Glosario', 'book'],
 ];
 
 export default function ScienceScreen() {
-  const [tab, setTab] = useState<Tab>('ideas');
+  const [tab, setTab] = useState<Tab>('tips');
   return (
     <ScrollView style={s.screen} contentContainerStyle={{ paddingBottom: 30 }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 4 }}>
@@ -30,9 +28,8 @@ export default function ScienceScreen() {
           </TouchableOpacity>
         ))}
       </ScrollView>
-      {tab === 'ideas' && <ScienceCards />}
+      {tab === 'tips' && <ScienceCards />}
       {tab === 'tools' && <ScienceTools />}
-      {tab === 'myths' && <ScienceMyths />}
       {tab === 'gloss' && <ScienceGlossary />}
       <Text style={[s.dim, { textAlign: 'center', marginTop: 8, paddingHorizontal: 24, lineHeight: 17, fontSize: 12 }]}>
         Información educativa; no sustituye el consejo de un profesional sanitario o de un entrenador.

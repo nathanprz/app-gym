@@ -41,7 +41,7 @@ export function RoutineTable({ exercises }: { exercises: RoutineExercise[] }) {
         </View>
       ))}
       <View style={[s.row, { backgroundColor: C.card2, paddingVertical: 7, paddingHorizontal: 10 }]}>
-        <Text style={[s.dim, { flex: 1 }]}>{exercises.length} ejercicios</Text>
+        <Text style={[s.dim, { flex: 1 }]}>{exercises.length} {exercises.length === 1 ? 'ejercicio' : 'ejercicios'}</Text>
         <Text style={{ color: C.text, fontWeight: '800' }}>{total} series en total</Text>
       </View>
     </View>

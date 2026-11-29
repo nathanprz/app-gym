@@ -26,7 +26,8 @@
     "backgroundColor": "#0E0F12",
     "plugins": [
       "expo-video",
-      "expo-font"
+      "expo-font",
+      "expo-notifications"
     ]
   }
 }

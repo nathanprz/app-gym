@@ -143,39 +143,12 @@ function HeartRate() {
   );
 }
 
-function RirGuide() {
-  const rows: [string, string, string][] = [
-    ['0', 'Al límite', 'No podrías hacer ni una repetición más.'],
-    ['1', 'Muy duro', 'Podrías hacer 1 más, pero con mucho esfuerzo.'],
-    ['2', 'Duro', 'Te quedaban 2 repeticiones. Buen punto para progresar.'],
-    ['3', 'Moderado', 'Te quedaban 3. Aún estimula, con poca fatiga.'],
-    ['4+', 'Fácil', 'Te sobraba bastante: puedes subir el peso.'],
-  ];
-  return (
-    <Tool icon="speedometer" title="Guía del RIR" sub="Repeticiones que te quedaban al terminar la serie">
-      {rows.map(([r, t, d]) => (
-        <View key={r} style={[s.row, { gap: 10, paddingVertical: 7, alignItems: 'flex-start' }]}>
-          <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: C.card2, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: C.accent, fontWeight: '900', fontSize: 16 }}>{r}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: C.text, fontWeight: '800' }}>{t}</Text>
-            <Text style={{ color: C.dim, lineHeight: 18 }}>{d}</Text>
-          </View>
-        </View>
-      ))}
-      <Text style={[s.dim, { marginTop: 6, fontSize: 12, lineHeight: 17 }]}>Para crecer, la mayoría de tus series deberían terminar entre RIR 1 y 3.</Text>
-    </Tool>
-  );
-}
-
 export default function ScienceTools() {
   return (
     <View style={{ paddingHorizontal: 16 }}>
       <OneRM />
       <Nutrition />
       <HeartRate />
-      <RirGuide />
     </View>
   );
 }

@@ -61,3 +61,53 @@ export const MACHINES: Record<string, MachineInfo> = {
   rower: { icon: 'boat', desc: 'Ergómetro de remo: cardio de cuerpo completo.', uso: ['Ata los pies y agarra la manilla.', 'Empuja con las piernas, luego inclina el torso y tira con los brazos.', 'Vuelve en orden inverso: brazos, torso, piernas.'] },
   stairs: { icon: 'trending-up', desc: 'Escaladora: simula subir escaleras. Trabaja piernas y glúteos con cardio.', uso: ['Sube con la espalda recta y los pasos completos.', 'Evita apoyarte pesadamente en las barras.', 'Empieza con ritmo bajo y sube poco a poco.'] },
 };
+
+/** Qué ajustar antes de usar cada máquina o equipo. */
+export const AJUSTES: Record<string, string[]> = {
+  barbell: ['Carga los discos igual en ambos lados.', 'Pon los seguros en las puntas de la barra.'],
+  ezbar: ['Carga los discos igual en ambos lados y ponles seguros.'],
+  dumbbells: ['Elige el mismo peso en las dos manos.'],
+  flat_bench: ['En press: acuéstate con los ojos justo bajo la barra.', 'Comprueba que el banco no se mueva.'],
+  incline_bench: ['Ajusta el respaldo a unos 30° (no más vertical).', 'Revisa que el pasador esté bien metido.'],
+  rack: ['Pon la barra a la altura del pecho (press) o de los hombros (sentadilla).', 'Coloca los seguros un poco por debajo del punto más bajo.'],
+  smith: ['Barra a la altura del pecho o de los hombros según el ejercicio.', 'Ajusta los topes de seguridad.'],
+  pullup_bar: ['Si no llegas, usa un cajón o la máquina de dominadas asistidas.'],
+  dip_station: ['Si se puede, ajusta el ancho de las barras a tus hombros.'],
+  preacher: ['Altura del asiento: las axilas contra el borde de la almohadilla.'],
+  back_ext: ['La almohadilla debe quedar bajo la cadera, no sobre el abdomen.', 'Fija los tobillos bajo los rodillos.'],
+  chest_press: ['Asiento: las asas a la altura de la mitad del pecho.', 'Pin: elige el peso en la pila (empieza con poco).', 'Espalda pegada al respaldo.'],
+  incline_press_m: ['Asiento: las asas a la altura de la parte alta del pecho.', 'Pin: elige el peso en la pila.'],
+  pec_deck: ['Asiento: los codos a la altura del pecho.', 'Ajusta el punto de partida para no ir demasiado atrás.', 'Pin: elige el peso.'],
+  shoulder_press: ['Asiento: las asas a la altura de los hombros.', 'Pin: elige el peso.'],
+  lateral_raise_m: ['Asiento: el eje de giro a la altura de tus hombros.', 'Pin: elige un peso ligero.'],
+  rear_delt_m: ['Asiento: las asas a la altura de los hombros.', 'Pecho apoyado en el respaldo.'],
+  lat_pulldown: ['Rodillo: bajado hasta que apriete tus muslos.', 'Agarre algo más ancho que los hombros.', 'Pin: elige el peso.'],
+  seated_row: ['Asiento: la almohadilla del pecho a la altura de tu esternón.', 'Pin: elige el peso.'],
+  tbar_row: ['Apoyo del pecho a una altura donde los brazos cuelguen estirados.'],
+  assisted_pullup: ['Pin del contrapeso: más peso = más ayuda.', 'Rodillas en la plataforma.'],
+  biceps_m: ['Asiento: los codos alineados con el eje de giro.', 'Pin: elige el peso.'],
+  triceps_m: ['Asiento: los codos alineados con el eje de giro.', 'Pin: elige el peso.'],
+  cable: ['Altura de la polea según el ejercicio (alta, media o baja).', 'Elige el agarre: cuerda, barra o asa.', 'Pin: elige el peso.'],
+  cable_row: ['Rodillas ligeramente dobladas y pies firmes en la plataforma.', 'Pin: elige el peso.'],
+  leg_press: ['Respaldo: la espalda baja pegada.', 'Pies separados como los hombros, en el centro de la plataforma.', 'Quita los seguros solo al empezar y vuelve a ponerlos al terminar.'],
+  hack: ['Hombreras a la altura de tus hombros.', 'Pies a media altura de la plataforma.'],
+  leg_ext: ['Respaldo: las rodillas alineadas con el eje de giro.', 'El rodillo sobre los tobillos.'],
+  leg_curl_lying: ['El rodillo justo sobre los tobillos.', 'Rodillas alineadas con el eje de giro.'],
+  leg_curl_seated: ['El rodillo justo sobre los tobillos.', 'Rodillas alineadas con el eje de giro.'],
+  abductor: ['Ajusta el punto de partida para no empezar demasiado abierto.', 'Espalda apoyada.'],
+  adductor: ['Ajusta el punto de partida para no empezar demasiado abierto.', 'Espalda apoyada.'],
+  hip_thrust_m: ['Ajusta el cinturón o la plataforma a tu estatura.'],
+  glute_kick: ['Ajusta el apoyo del pecho y la plataforma a tu estatura.'],
+  calf_standing: ['Hombreras a la altura de tus hombros.', 'Puntas de los pies en el borde de la plataforma.'],
+  calf_seated: ['Almohadilla sobre las rodillas, sin apretar de más.'],
+  ab_crunch_m: ['Asiento: el eje de giro a la altura de tu cintura.'],
+  captain_chair: ['Apoya bien los antebrazos y toda la espalda.'],
+  bands: ['Revisa que la banda no tenga cortes.', 'Ánclala a un punto firme.'],
+  trx: ['Verifica el anclaje antes de cargar peso.', 'Ajusta la longitud de las correas.'],
+  treadmill: ['Engancha el clip de seguridad a tu ropa.', 'Empieza con velocidad baja.'],
+  bike: ['Asiento: la rodilla casi estirada con el pedal abajo.'],
+};
+
+export function setupLines(equipIds: string[], nameOf: (id: string) => string): { id: string; name: string; lines: string[] }[] {
+  return equipIds.filter((id) => AJUSTES[id]).map((id) => ({ id, name: nameOf(id), lines: AJUSTES[id] }));
+}
