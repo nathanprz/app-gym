@@ -2,7 +2,7 @@ import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Polygon, Rect, Stop } from 'react-native-svg';
 import { Exercise } from './exTypes';
-import { Prim, animBounds, moverArrow, renderAnim } from './render';
+import { Prim, animBounds, ghostLayer, moverArrow, renderAnim } from './render';
 import { Anim, V, pingPong } from './rig2';
 
 type Group = { g: string; strong: boolean };
@@ -22,6 +22,8 @@ type Props = {
   /** Texto que se muestra sobre la animación según la fase (A→B y B→A). */
   captions?: { ab: string; ba: string };
   arrows?: boolean;
+  /** Músculo que trabaja (se muestra como etiqueta). */
+  label?: string;
 };
 
 // Caché de fotogramas fijos (miniaturas): se calculan una sola vez por animación.
@@ -61,7 +63,7 @@ function Arrow({ from, to }: { from: V; to: V }) {
   );
 }
 
-function FigureBase({ anim, groups, size = 220, playing = true, periodMs = 3600, still = 0, captions, arrows }: Props) {
+function FigureBase({ anim, groups, size = 220, playing = true, periodMs = 3600, still = 0, captions, arrows, label }: Props) {
   const [t, setT] = useState<number>(still);
   const [phase, setPhase] = useState<'ab' | 'ba'>('ab');
   const lastFrame = useRef(0);
@@ -102,9 +104,16 @@ function FigureBase({ anim, groups, size = 220, playing = true, periodMs = 3600,
           </LinearGradient>
         </Defs>
         <Rect x={bb.cx - bb.size / 2 - 200} y={bb.cy - bb.size / 2 - 200} width={bb.size + 400} height={bb.size + 400} fill="url(#bg)" />
+        {playing && renderPrims(ghostLayer(anim))}
         {renderPrims(prims)}
         {playing && arrowEnds && <Arrow from={arrowEnds.from} to={arrowEnds.to} />}
       </Svg>
+      {playing && !!label && (
+        <View style={{ position: 'absolute', left: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(14,15,18,0.82)', borderRadius: 10, paddingVertical: 4, paddingHorizontal: 9 }}>
+          <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: '#FF4D4D' }} />
+          <Text style={{ color: '#F2F3F5', fontSize: 11.5, fontWeight: '700' }}>Trabaja: {label}</Text>
+        </View>
+      )}
       {playing && captions && (
         <View style={{ position: 'absolute', left: 8, right: 8, top: 8, backgroundColor: 'rgba(14,15,18,0.82)', borderRadius: 10, paddingVertical: 6, paddingHorizontal: 10 }}>
           <Text style={{ color: '#B6F23C', fontSize: 10.5, fontWeight: '800', letterSpacing: 0.5 }}>{phase === 'ab' ? 'AHORA' : 'AHORA'}</Text>
@@ -116,7 +125,7 @@ function FigureBase({ anim, groups, size = 220, playing = true, periodMs = 3600,
 }
 
 const Figure = memo(FigureBase, (a, b) =>
-  a.anim === b.anim && a.size === b.size && a.playing === b.playing && a.periodMs === b.periodMs && a.still === b.still && a.arrows === b.arrows &&
+  a.anim === b.anim && a.size === b.size && a.playing === b.playing && a.periodMs === b.periodMs && a.still === b.still && a.arrows === b.arrows && a.label === b.label &&
   a.captions?.ab === b.captions?.ab && a.captions?.ba === b.captions?.ba &&
   a.groups.map((g) => g.g + g.strong).join() === b.groups.map((g) => g.g + g.strong).join(),
 );

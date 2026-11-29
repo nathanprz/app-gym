@@ -49,7 +49,7 @@ export type Anim = {
 
 export const G = 184; // suelo
 export const LEN = { torso: 46, ua: 25, fa: 24, th: 36, sh: 36, foot: 14 };
-const R = { torso: [9.5, 11], th: [7.5, 5.2], sh: [5.2, 3.6], ua: [4.8, 3.8], fa: [3.8, 3], neck: 3.6, head: 9.5, hand: 3.6 };
+const R = { torso: [9.5, 11], th: [7.5, 5.2], sh: [5.2, 3.6], ua: [5.4, 4.3], fa: [4.3, 3.4], neck: 3.6, head: 9.5, hand: 3.6 };
 
 const rad = (d: number) => (d * Math.PI) / 180;
 export const dir = (a: number): V => [Math.sin(rad(a)), Math.cos(rad(a))];

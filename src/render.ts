@@ -145,11 +145,23 @@ function drawEq(e: Eq, j: Joints, jA: Joints): Prim[] {
 
 const isFront = (e: Eq) => e.k === 'plate' || e.k === 'rod' || (e.k === 'line' && (e.z === 'front' || typeof e.a === 'string' || typeof e.b === 'string')) || (e.k !== 'line' && 'z' in e && e.z === 'front');
 
-export function renderSide(anim: Anim, t: number, groups: { g: string; strong: boolean }[]): Prim[] {
+export function renderSide(anim: Anim, t: number, groups: { g: string; strong: boolean }[], ghost = false): Prim[] {
   const key = keyAt(anim, t);
   const j = solve(anim, key);
   const jA = solve(anim, anim.A);
   const out: Prim[] = [];
+
+  if (ghost) {
+    // esqueleto fino: líneas y puntos en las articulaciones
+    const gc = '#B6F23C';
+    const seg = (p: V, q: V): Prim => ({ t: 'line', x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: gc, sw: 2.2, op: 0.4 });
+    const dot = (p: V): Prim => ({ t: 'circle', cx: p[0], cy: p[1], r: 2.4, fill: gc, op: 0.5 });
+    return [
+      seg(j.hip, j.knee), seg(j.knee, j.ankle), seg(j.hip, j.sh), seg(j.sh, j.elbow), seg(j.elbow, j.wrist),
+      dot(j.hip), dot(j.knee), dot(j.ankle), dot(j.sh), dot(j.elbow), dot(j.wrist),
+      { t: 'circle', cx: j.head[0], cy: j.head[1], r: R.head, fill: 'none', stroke: gc, sw: 1.6, op: 0.4 },
+    ];
+  }
 
   // suelo + sombra
   out.push({ t: 'line', x1: 4, y1: G + 1.5, x2: 196, y2: G + 1.5, stroke: C.floor, sw: 3 });
@@ -189,7 +201,7 @@ export function renderSide(anim: Anim, t: number, groups: { g: string; strong: b
 }
 
 /** Vista frontal simétrica (elevaciones laterales, abducción, etc.). Key: arm=[brazo,antebrazo] y leg=[muslo,pierna], desde la vertical hacia afuera. */
-export function renderFront(anim: Anim, t: number, groups: { g: string; strong: boolean }[]): Prim[] {
+export function renderFront(anim: Anim, t: number, groups: { g: string; strong: boolean }[], ghost = false): Prim[] {
   const key = keyAt(anim, t);
   const [u, f] = key.arm ?? [8, 8];
   const [th, sh] = key.leg ?? [4, 3];
@@ -198,6 +210,21 @@ export function renderFront(anim: Anim, t: number, groups: { g: string; strong: 
   const hipY = 118;
   const rr = (d: number) => (d * Math.PI) / 180;
   const out: Prim[] = [];
+  if (ghost) {
+    const gc = '#B6F23C';
+    const line = (p: V, q: V): Prim => ({ t: 'line', x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: gc, sw: 2.2, op: 0.4 });
+    const dot = (p: V): Prim => ({ t: 'circle', cx: p[0], cy: p[1], r: 2.4, fill: gc, op: 0.5 });
+    for (const sg of [-1, 1]) {
+      const s0: V = [cx + sg * 18, shY + 2];
+      const e: V = [s0[0] + sg * Math.sin(rr(u)) * 25, s0[1] + Math.cos(rr(u)) * 25];
+      const w: V = [e[0] + sg * Math.sin(rr(f)) * 24, e[1] + Math.cos(rr(f)) * 24];
+      const h0: V = [cx + sg * 8, hipY];
+      const k: V = [h0[0] + sg * Math.sin(rr(th)) * 36, h0[1] + Math.cos(rr(th)) * 36];
+      const a: V = [k[0] + sg * Math.sin(rr(sh)) * 36, k[1] + Math.cos(rr(sh)) * 36];
+      out.push(line(s0, e), line(e, w), line(h0, k), line(k, a), dot(e), dot(w), dot(k), dot(a));
+    }
+    return out;
+  }
   out.push({ t: 'line', x1: 4, y1: G + 1.5, x2: 196, y2: G + 1.5, stroke: C.floor, sw: 3 });
   out.push({ t: 'circle', cx, cy: G + 1, r: 34, fill: '#000', op: 0.18 });
   for (const e of anim.eq ?? []) {
@@ -211,7 +238,7 @@ export function renderFront(anim: Anim, t: number, groups: { g: string; strong: 
     const k: V = [h0[0] + s * Math.sin(rr(th)) * 36, h0[1] + Math.cos(rr(th)) * 36];
     const a: V = [k[0] + s * Math.sin(rr(sh)) * 36, k[1] + Math.cos(rr(sh)) * 36];
     out.push(...capsule(h0, k, 7.6, 5.4, C.skin), ...capsule(k, a, 5.4, 3.7, C.skin));
-    out.push({ t: 'poly', pts: [[a[0] - 4, a[1] - 1], [a[0] + 4, a[1] - 1], [a[0] + 6 * (s === 1 ? 1 : -1) + 2, G], [a[0] - 6 * (s === 1 ? 1 : -1) - 2, G]], fill: C.skin });
+    out.push(...capsule([a[0], a[1]], [a[0] + s * 6, G - 2.5], 3.6, 3.2, C.skin));
     out.push(...capsule(h0, [h0[0] + (k[0] - h0[0]) * 0.5, h0[1] + (k[1] - h0[1]) * 0.5], 8, 7.2, C.short));
     const gl = hot('gluteos') ?? hot('cuadriceps');
     if (gl) out.push(...capsule([h0[0] + (k[0] - h0[0]) * 0.1, h0[1] + 2], [h0[0] + (k[0] - h0[0]) * 0.85, h0[1] + (k[1] - h0[1]) * 0.85], 4.5, 3.6, gl.strong ? C.hl : C.hl2, 0.8));
@@ -241,6 +268,18 @@ export function renderFront(anim: Anim, t: number, groups: { g: string; strong: 
 
 export const renderAnim = (anim: Anim, t: number, groups: { g: string; strong: boolean }[]): Prim[] =>
   anim.view === 'front' ? renderFront(anim, t, groups) : renderSide(anim, t, groups);
+
+const ghostCache = new WeakMap<Anim, Prim[]>();
+/** Siluetas tenues de la posición inicial y final: muestran el recorrido completo de un vistazo. */
+export function ghostLayer(anim: Anim): Prim[] {
+  let g = ghostCache.get(anim);
+  if (!g) {
+    const f = anim.view === 'front' ? renderFront : renderSide;
+    g = [...f(anim, 0, [], true), ...f(anim, 1, [], true)];
+    ghostCache.set(anim, g);
+  }
+  return g;
+}
 
 const boundsCache = new WeakMap<Anim, { cx: number; cy: number; size: number }>();
 

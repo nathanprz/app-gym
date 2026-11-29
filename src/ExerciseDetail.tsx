@@ -72,7 +72,7 @@ export default function ExerciseDetail({ ex, onClose, expert = false }: { ex: Ex
             <VideoClip source={video} size={fig} />
           ) : (
             <>
-              <Figure anim={ex.anim} groups={muscleGroups(ex)} size={fig} playing={playing} periodMs={slow ? 7000 : 4000} arrows captions={simple ? { ab: simple.ab, ba: simple.ba } : undefined} />
+              <Figure anim={ex.anim} groups={muscleGroups(ex)} size={fig} playing={playing} periodMs={slow ? 7000 : 4000} arrows label={ex.primary[0]} captions={simple ? { ab: simple.ab, ba: simple.ba } : undefined} />
               <View style={[s.row, { gap: 8, marginTop: 10 }]}>
                 <TouchableOpacity style={[s.btnGhost, s.row, { gap: 6 }]} onPress={() => setPlaying((p) => !p)}>
                   <Ionicons name={playing ? 'pause' : 'play'} size={16} color={C.text} />

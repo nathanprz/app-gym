@@ -36,10 +36,10 @@ const cableTo = (pulley: V, follow: 'hand' | 'foot', stackX = 172, stackTop = 30
 ];
 
 /* ───────── Press horizontal (banca) ───────── */
-export function benchPress(o: { impl?: Impl; incline?: number; smith?: boolean; decline?: boolean } = {}): Anim {
+export function benchPress(o: { impl?: Impl; incline?: number; smith?: boolean; decline?: boolean; floor?: boolean } = {}): Anim {
   const impl = o.impl ?? 'bar';
   const inc = o.incline ?? 0;
-  const hip: V = [106, 132 + (inc ? 0 : 0)];
+  const hip: V = [106, o.floor ? 174 : 132];
   const torso = 270 - inc;
   const sh = shOf(hip, torso);
   const d = unitV(hip, sh);
@@ -48,7 +48,9 @@ export function benchPress(o: { impl?: Impl; incline?: number; smith?: boolean; 
   const handB = add(C, mul(front, 13.5));
   const handA: V = [sh[0] + 6, sh[1] - ARM + 1];
   const eq: Eq[] = [];
-  if (inc === 0) {
+  if (o.floor) {
+    // en el suelo: sin banco
+  } else if (inc === 0) {
     eq.push({ k: 'pad', x1: 34, y1: 146, x2: 126, y2: 146, w: 9 }, { k: 'line', a: [44, 150], b: [44, G], w: 4, color: '#59606F' }, { k: 'line', a: [116, 150], b: [116, G], w: 4, color: '#59606F' });
   } else {
     eq.push(backPad(hip, sh, 4), ...seatPad(hip, 44), { k: 'line', a: [sh[0] - 10, sh[1] + 24], b: [sh[0] - 14, G], w: 4, color: '#59606F' });
@@ -337,7 +339,8 @@ export function hipThrust(o: { bench?: boolean; impl?: Impl } = {}): Anim {
   const eq: Eq[] = [];
   if (bench) eq.push({ k: 'pad', x1: 18, y1: 146, x2: 64, y2: 146, w: 9 }, { k: 'line', a: [28, 150], b: [28, G], w: 4, color: '#59606F' }, { k: 'line', a: [56, 150], b: [56, G], w: 4, color: '#59606F' });
   eq.push(...plate(o.impl ?? 'none', 'hip'));
-  return { A: { hip: hipA, sh: S, foot: [124, 178], arm: [60, 60] }, B: { hip: hipB, sh: S, foot: [124, 178], arm: [60, 60] }, eq, knee: [0.4, -1] };
+  const arm: [number, number] = bench ? [60, 60] : [96, 96];
+  return { A: { hip: hipA, sh: S, foot: [124, 178], arm }, B: { hip: hipB, sh: S, foot: [124, 178], arm }, eq, knee: [0.4, -1] };
 }
 
 /* ───────── Aperturas / fly ───────── */
@@ -360,7 +363,7 @@ export function fly(o: { mode: 'deck' | 'cable' | 'bench' }): Anim {
   return {
     A: { hip, sh, arm: [-82, 180], foot: [124, 178] },
     B: { hip, sh, arm: [84, 180], foot: [124, 178] },
-    eq: [backPad(hip, sh, 4), ...seatPad(hip, 44), { k: 'line', a: 'hand', b: [sh[0] + 4, sh[1] - 46], w: 3, color: '#8E97AB' }, { k: 'circle', at: [sh[0] + 4, sh[1] - 46], r: 3.5, color: '#A9B1C2' }, { k: 'stack', x: 176, top: 40, w: 18, follow: 'hand', gain: 0.6 }],
+    eq: [backPad(hip, sh, 4), ...seatPad(hip, 44), { k: 'line', a: 'elbow', b: 'hand', w: 8, color: '#3B4150' }, { k: 'line', a: 'elbow', b: [sh[0] + 6, sh[1] - 50], w: 2.4, color: '#8E97AB' }, { k: 'circle', at: [sh[0] + 6, sh[1] - 50], r: 3.5, color: '#A9B1C2' }, { k: 'stack', x: 176, top: 40, w: 18, follow: 'hand', gain: 0.6 }],
     knee: [0.3, -1],
   };
 }
@@ -417,14 +420,24 @@ export function facePull(): Anim {
 }
 
 /* ───────── Flexiones y variantes ───────── */
-export function pushup(o: { mode?: 'normal' | 'diamond' | 'pike' } = {}): Anim {
+export function pushup(o: { mode?: 'normal' | 'diamond' | 'pike'; feetUp?: boolean } = {}): Anim {
   if (o.mode === 'pike') {
     const foot: V = [52, 172];
-    const hand: V = [124, 182];
+    const hand: V = [128, 181];
     return {
-      A: { hip: [82, 110], sh: [112, 146], hand, foot },
-      B: { hip: [90, 118], sh: [128, 156], hand, foot },
+      A: { hip: [80, 104], sh: [108, 142], hand, foot },
+      B: { hip: [88, 114], sh: [123, 154], hand, foot },
       eq: [], elbow: [-1, -0.2], knee: [1, -0.3],
+    };
+  }
+  if (o.feetUp) {
+    const foot: V = [42, 146];
+    const hand: V = [152, 181];
+    return {
+      A: { body: 6.8, foot, hand },
+      B: { body: -8, foot, hand },
+      eq: [{ k: 'pad', x1: 16, y1: 152, x2: 62, y2: 152, w: 8 }, { k: 'line', a: [26, 156], b: [26, G], w: 4, color: '#59606F' }, { k: 'line', a: [54, 156], b: [54, G], w: 4, color: '#59606F' }],
+      elbow: [-1, -0.3],
     };
   }
   const foot: V = [40, 170];
@@ -489,10 +502,18 @@ export function crunch(o: { mode: 'floor' | 'machine' | 'cable' | 'legraise' }):
 /* ───────── Hiperextensión ───────── */
 export function backExtension(): Anim {
   const hip: V = [98, 100];
+  const shA = [hip[0] + 46 * Math.sin((28 * Math.PI) / 180), hip[1] + 46 * Math.cos((28 * Math.PI) / 180)] as V;
+  const shB = [hip[0] + 46 * Math.sin((96 * Math.PI) / 180), hip[1] + 46 * Math.cos((96 * Math.PI) / 180)] as V;
   return {
-    A: { hip, sh: [98 + 40, 100 + 23], leg: [-86, -86], arm: [90, 90] },
-    B: { hip, sh: [98 + 46, 100 - 2], leg: [-86, -86], arm: [90, 90] },
-    eq: [{ k: 'pad', x1: 84, y1: 116, x2: 114, y2: 116, w: 8 }, { k: 'line', a: [80, 120], b: [66, G], w: 4, color: '#59606F' }, { k: 'line', a: [114, 120], b: [128, G], w: 4, color: '#59606F' }],
+    A: { hip, sh: shA, leg: [-82, -82], arm: [28, 28] },
+    B: { hip, sh: shB, leg: [-82, -82], arm: [100, 100] },
+    eq: [
+      { k: 'pad', x1: 82, y1: 118, x2: 116, y2: 118, w: 8 },
+      { k: 'line', a: [92, 122], b: [78, G], w: 4, color: '#59606F' },
+      { k: 'line', a: [112, 122], b: [124, G], w: 4, color: '#59606F' },
+      { k: 'pad', x1: 24, y1: 112, x2: 40, y2: 112, w: 7 },
+      { k: 'line', a: [32, 116], b: [28, G], w: 4, color: '#59606F' },
+    ],
   };
 }
 
