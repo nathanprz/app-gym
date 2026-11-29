@@ -26,37 +26,8 @@ async function load<T>(key: string, fallback: T): Promise<T> {
   }
 }
 
-const DEFAULT_ROUTINES: Routine[] = [
-  {
-    id: 'demo-push',
-    name: 'Empuje (pecho, hombro, tríceps)',
-    exercises: [
-      { name: 'Press banca', sets: 4 },
-      { name: 'Press militar', sets: 3 },
-      { name: 'Fondos', sets: 3 },
-    ],
-  },
-  {
-    id: 'demo-pull',
-    name: 'Tirón (espalda, bíceps)',
-    exercises: [
-      { name: 'Dominadas', sets: 4 },
-      { name: 'Remo con barra', sets: 3 },
-      { name: 'Curl de bíceps', sets: 3 },
-    ],
-  },
-  {
-    id: 'demo-leg',
-    name: 'Pierna',
-    exercises: [
-      { name: 'Sentadilla', sets: 4 },
-      { name: 'Peso muerto rumano', sets: 3 },
-      { name: 'Prensa', sets: 3 },
-    ],
-  },
-];
-
-export const loadRoutines = () => load<Routine[]>(K_ROUTINES, DEFAULT_ROUTINES);
+/** Sin rutinas predefinidas: se descartan las de ejemplo que guardaban versiones anteriores. */
+export const loadRoutines = async () => (await load<Routine[]>(K_ROUTINES, [])).filter((r) => !r.id.startsWith('demo-'));
 export const saveRoutines = (r: Routine[]) => AsyncStorage.setItem(K_ROUTINES, JSON.stringify(r));
 export const loadLogs = () => load<WorkoutLog[]>(K_LOGS, []);
 export const saveLogs = (l: WorkoutLog[]) => AsyncStorage.setItem(K_LOGS, JSON.stringify(l));

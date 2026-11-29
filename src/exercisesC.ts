@@ -1,7 +1,7 @@
-import { Exercise, backrest, seat } from './exTypes';
+import { ExerciseData } from './exTypes';
 
 /** Más máquinas, peso libre variado, bandas, TRX y peso corporal. */
-export const EXERCISES_C: Exercise[] = [
+export const EXERCISES_C: ExerciseData[] = [
   // ───────── MÁQUINAS ─────────
   {
     id: 'press_incl_maq',
@@ -19,7 +19,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Si el hombro molesta, acorta el recorrido de bajada.'],
     optimize: ['Útil para sumar volumen a la parte alta del pecho con poca fatiga técnica.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: { anchor: 'hip', at: [78, 135], props: [...seat(78, 135), ...backrest(78, 135, 14)], A: [200, 120, 120, 90, 0], B: [200, -100, 110, 90, 0] },
   },
   {
     id: 'press_banca_smith',
@@ -37,7 +36,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Aprende a girar la barra para enganchar los topes de seguridad.'],
     optimize: ['El recorrido guiado permite concentrarte en empujar con el pecho.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: { anchor: 'hip', at: [85, 138], load: 'hand', props: [{ k: 'l', x1: 10, y1: 144, x2: 125, y2: 144, w: 7 }, { k: 'l', x1: 25, y1: 144, x2: 25, y2: 170, w: 3 }, { k: 'l', x1: 110, y1: 144, x2: 110, y2: 170, w: 3 }, { k: 'l', x1: 45, y1: 30, x2: 45, y2: 170, w: 2 }], A: [-90, 180, 180, 100, 5], B: [-90, 65, 180, 100, 5] },
   },
   {
     id: 'remo_t',
@@ -55,7 +53,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['El apoyo en el pecho protege la zona lumbar; si no lo hay, reduce el peso.'],
     optimize: ['Excelente para espalda media y alta con carga alta.'],
     tempo: '1 s tirón · 2 s bajada',
-    anim: { anchor: 'foot', at: [100, 170], load: 'hand', A: [112, 5, 0, 25, -15], B: [112, -110, 0, 25, -15] },
   },
   {
     id: 'dominadas_asist',
@@ -73,7 +70,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Baja el contrapeso poco a poco cada semana.'],
     optimize: ['Es la mejor ruta para llegar a tu primera dominada libre.'],
     tempo: '1 s subida · 3 s bajada',
-    anim: { anchor: 'hand', at: [100, 24], props: [{ k: 'l', x1: 60, y1: 24, x2: 140, y2: 24, w: 5 }, { k: 'l', x1: 140, y1: 24, x2: 140, y2: 170, w: 3 }], A: [180, 180, 180, 0, -30], B: [188, 15, 172, 0, -35] },
   },
   {
     id: 'press_hombro_smith',
@@ -91,7 +87,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Ajusta los topes de seguridad a la altura de los hombros.'],
     optimize: ['El recorrido guiado ayuda a llegar al fallo con seguridad.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: { anchor: 'hip', at: [78, 135], load: 'hand', props: [...seat(78, 135), ...backrest(78, 135, 4)], A: [182, 12, 175, 90, 0], B: [182, 175, 180, 90, 0] },
   },
   {
     id: 'elev_lat_maq',
@@ -109,7 +104,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Cargas moderadas y control.'],
     optimize: ['La máquina mantiene tensión continua: buena para series de 12–20.'],
     tempo: '1 s subida · 3 s bajada',
-    anim: { view: 'front', anchor: 'foot', at: [100, 170], A: [8, 6, 8, 3], B: [88, 80, 8, 3] },
   },
   {
     id: 'curl_maq',
@@ -127,7 +121,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['No bloquees el codo de golpe abajo con carga alta.'],
     optimize: ['El apoyo elimina el balanceo y deja el bíceps solo.'],
     tempo: '1 s subida · 3 s bajada',
-    anim: { anchor: 'hip', at: [78, 135], load: 'hand', props: [...seat(78, 135), { k: 'l', x1: 92, y1: 106, x2: 116, y2: 138, w: 7 }], A: [175, 48, 48, 85, 0], B: [175, 48, 170, 85, 0] },
   },
   {
     id: 'tri_maq',
@@ -145,7 +138,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Peso controlable.'],
     optimize: ['Busca el estiramiento completo arriba.'],
     tempo: '1 s empuje · 2 s vuelta',
-    anim: { anchor: 'hip', at: [78, 135], props: [...seat(78, 135), ...backrest(78, 135, 4)], A: [182, 15, 15, 90, 0], B: [182, 15, 170, 90, 0] },
   },
   {
     id: 'curl_femoral_sentado',
@@ -163,7 +155,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Si hay tirón en la parte trasera de la rodilla, baja el peso.'],
     optimize: ['Sentado trabaja los isquios más estirados: suele dar mejor resultado que tumbado.'],
     tempo: '1 s curl · 3 s vuelta',
-    anim: { anchor: 'hip', at: [78, 130], props: [...seat(78, 130), ...backrest(78, 130, 4)], A: [182, 15, 15, 88, 80], B: [182, 15, 15, 88, -5] },
   },
   {
     id: 'patada_gluteo',
@@ -181,7 +172,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['El movimiento sale de la cadera, no de la espalda.'],
     optimize: ['Buen complemento tras el hip thrust.'],
     tempo: '1 s empuje · pausa · 2 s vuelta',
-    anim: { anchor: 'foot', at: [100, 170], A: [135, 60, 80, 5, 0, 25, -45], B: [135, 60, 80, 5, 0, -62, -66] },
   },
   {
     id: 'hip_thrust_maq',
@@ -199,7 +189,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['No pases de la línea recta arriba.'],
     optimize: ['Pausa de 1 s arriba. La máquina evita tener que cargar la barra.'],
     tempo: '1 s subida · 1 s pausa · 2 s bajada',
-    anim: { anchor: 'foot', at: [112, 170], load: 'hip', props: [{ k: 'l', x1: 10, y1: 146, x2: 44, y2: 146, w: 8 }, { k: 'l', x1: 26, y1: 146, x2: 26, y2: 170, w: 3 }], A: [-98, 40, 70, 100, 10], B: [-80, 40, 70, 80, -5] },
   },
   {
     id: 'sentadilla_smith',
@@ -217,7 +206,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Ajusta los topes de seguridad antes de empezar.'],
     optimize: ['Útil para entrenar cerca del fallo con estabilidad.'],
     tempo: '2–3 s bajada · 1 s subida',
-    anim: { anchor: 'foot', at: [100, 170], load: 'shoulder', props: [{ k: 'l', x1: 118, y1: 30, x2: 118, y2: 170, w: 2 }], A: [180, -20, 150, 0, 0], B: [148, -20, 150, 75, -45] },
   },
 
   // ───────── PESO LIBRE VARIADO ─────────
@@ -237,7 +225,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Más fácil de aprender que el convencional: la carga queda centrada.'],
     optimize: ['Buena opción para ganar fuerza de piernas y espalda con menor demanda técnica.'],
     tempo: 'Subida firme · 2 s bajada',
-    anim: { anchor: 'foot', at: [100, 170], load: 'hand', A: [180, 0, 0, 0, 0], B: [138, 5, 0, 55, -30] },
   },
   {
     id: 'swing_kb',
@@ -255,7 +242,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Aprende la bisagra con peso muerto antes de añadir velocidad.'],
     optimize: ['Series de 10–20 repeticiones potentes; también sirve para el acondicionamiento.'],
     tempo: 'Explosivo',
-    anim: { anchor: 'foot', at: [100, 170], load: 'hand', A: [118, 10, 0, 20, -10], B: [180, 88, 90, 0, 0] },
   },
   {
     id: 'landmine_press',
@@ -273,7 +259,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Suele ser más amigable para el hombro que el press vertical.'],
     optimize: ['Útil si el press por encima de la cabeza te molesta.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: { anchor: 'foot', at: [100, 170], load: 'hand', A: [172, 20, 130, 12, -5, -10, -5], B: [176, 140, 140, 12, -5, -10, -5] },
   },
   {
     id: 'sentadilla_bulgara',
@@ -291,7 +276,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Si te cuesta el equilibrio, apóyate con una mano en un soporte.'],
     optimize: ['Muy eficaz para cuádriceps y glúteos con poco peso total.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: { anchor: 'foot', at: [125, 170], load: 'hand', props: [{ k: 'l', x1: 20, y1: 128, x2: 52, y2: 128, w: 7 }, { k: 'l', x1: 36, y1: 128, x2: 36, y2: 170, w: 3 }], A: [180, 0, 0, 12, 0, -35, -110], B: [180, 0, 0, 72, -5, -8, -75] },
   },
   {
     id: 'crunch_polea',
@@ -309,7 +293,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Rango moderado y control.'],
     optimize: ['Permite progresar el peso de forma medible, a diferencia de los abdominales libres.'],
     tempo: '1 s contracción · 2 s vuelta',
-    anim: { anchor: 'hip', at: [100, 134], A: [172, 40, 165, 0, -90], B: [118, 40, 165, 0, -90] },
   },
 
   // ───────── BANDAS / TRX / PESO CORPORAL ─────────
@@ -329,7 +312,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Verifica que el anclaje esté firme antes de cargar peso.'],
     optimize: ['Gran ejercicio de espalda sin máquinas; ajusta la dificultad con la inclinación.'],
     tempo: '1 s tirón · 2–3 s bajada',
-    anim: { anchor: 'foot', at: [30, 168], A: [100, 125, 125, -80, -80], B: [97, 40, 125, -82, -82] },
   },
   {
     id: 'remo_banda',
@@ -347,7 +329,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Revisa que la banda no tenga cortes antes de usarla.'],
     optimize: ['La resistencia sube al final del recorrido: aprovecha la contracción.'],
     tempo: '1 s tirón · 2–3 s vuelta',
-    anim: { anchor: 'hip', at: [70, 138], props: seat(70, 138), A: [150, 90, 90, 80, 30], B: [180, -80, 92, 80, 30] },
   },
   {
     id: 'pull_apart_banda',
@@ -365,7 +346,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Ligero y controlado: ideal también como calentamiento del hombro.'],
     optimize: ['15–25 repeticiones; muy útil para equilibrar tanto empuje.'],
     tempo: '1 s apertura · 2 s vuelta',
-    anim: { view: 'front', anchor: 'foot', at: [100, 170], A: [60, 20, 8, 3], B: [95, 70, 8, 3] },
   },
   {
     id: 'curl_banda',
@@ -383,7 +363,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Banda sin cortes y bien sujeta bajo los pies.'],
     optimize: ['Ajusta la resistencia acercando los pies o cambiando de banda.'],
     tempo: '1 s subida · 3 s bajada',
-    anim: { anchor: 'foot', at: [100, 170], A: [180, 3, 3, 0, 0], B: [180, 5, 155, 0, 0] },
   },
   {
     id: 'tri_banda',
@@ -401,7 +380,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Asegura bien el anclaje.'],
     optimize: ['Alternativa económica al pushdown en polea.'],
     tempo: '1 s empuje · 2 s vuelta',
-    anim: { anchor: 'foot', at: [100, 170], A: [175, 3, 95, 0, 0], B: [175, 3, 3, 0, 0] },
   },
   {
     id: 'flexiones_diamante',
@@ -419,7 +397,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Si molestan las muñecas, usa agarre más abierto o apoya los puños.'],
     optimize: ['Pasa a esta variante cuando hagas 15+ flexiones normales.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: { anchor: 'hand', at: [150, 168], A: [105, 0, 0, -78, -78], B: [97, -65, 25, -82, -82] },
   },
   {
     id: 'pica',
@@ -437,7 +414,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Cuida el cuello: baja con control, sin apoyar la cabeza con peso.'],
     optimize: ['Eleva los pies en un banco para hacerlo más difícil.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: { anchor: 'hand', at: [130, 168], A: [45, 0, 0, -28, -20], B: [75, -40, 20, -32, -30] },
   },
   {
     id: 'superman',
@@ -455,7 +431,6 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Sube solo hasta que los músculos trabajen; no fuerces la espalda.'],
     optimize: ['Útil para fortalecer la espalda baja con poca carga.'],
     tempo: '1 s subida · 2 s pausa · 2 s bajada',
-    anim: { anchor: 'hip', at: [100, 160], props: [{ k: 'l', x1: 20, y1: 166, x2: 185, y2: 166, w: 5 }], A: [90, 90, 90, -90, -90], B: [108, 100, 100, -100, -100] },
   },
   {
     id: 'pm_una_pierna',
@@ -473,6 +448,5 @@ export const EXERCISES_C: Exercise[] = [
     safety: ['Apóyate con una mano si pierdes el equilibrio.'],
     optimize: ['Añade una mancuerna o kettlebell cuando domines el equilibrio.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: { anchor: 'foot', at: [100, 170], A: [180, 0, 0, 0, 0, 0, 0], B: [100, 0, 0, 5, 0, -105, -105] },
   },
 ];

@@ -1,7 +1,7 @@
-import { Exercise, backrest, bench, seat } from './exTypes';
+import { ExerciseData } from './exTypes';
 
 /** Pecho, espalda y hombros. Ángulos: [torso, brazoSup, antebrazo, muslo, pierna]. */
-export const EXERCISES_A: Exercise[] = [
+export const EXERCISES_A: ExerciseData[] = [
   // ───────── PECHO ─────────
   {
     id: 'press_banca',
@@ -24,11 +24,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Usa soportes de seguridad o un compañero cuando te acerques al fallo.', 'Si notas dolor agudo en el hombro, reduce el rango o cambia a mancuernas.'],
     optimize: ['Baja en ~2 s y sube con intención.', 'Termina las series con 1–3 repeticiones en reserva.', 'Rango completo: el pecho se estira bien en la parte baja.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hip', at: [85, 138], load: 'hand', props: bench(144),
-      A: [-90, 180, 180, 100, 5],
-      B: [-90, 65, 180, 100, 5],
-    },
   },
   {
     id: 'press_mancuernas',
@@ -51,11 +46,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Al terminar, lleva las rodillas al pecho y baja las mancuernas a los lados; no las tires.', 'Elige un peso que puedas controlar en la bajada.'],
     optimize: ['El mayor recorrido que da la mancuerna estira más el pecho.', 'Prueba 8–15 repeticiones cerca del fallo.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hip', at: [85, 138], load: 'hand', props: bench(144),
-      A: [-90, 180, 180, 100, 5],
-      B: [-90, 60, 180, 100, 5],
-    },
   },
   {
     id: 'press_inclinado',
@@ -78,16 +68,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['No dejes que los hombros se adelanten en la parte baja.'],
     optimize: ['Útil para añadir volumen a la parte superior del pecho.', 'Alterna con el press plano en días distintos.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hip', at: [95, 138], load: 'hand',
-      props: [
-        { k: 'l', x1: 100, y1: 144, x2: 52, y2: 102, w: 8 },
-        { k: 'l', x1: 108, y1: 144, x2: 108, y2: 170, w: 3 },
-        { k: 'l', x1: 50, y1: 144, x2: 50, y2: 170, w: 3 },
-      ],
-      A: [-125, 180, 180, 100, 5],
-      B: [-125, 60, 180, 100, 5],
-    },
   },
   {
     id: 'press_pecho_maq',
@@ -110,11 +90,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Si el hombro molesta, sube un poco el asiento o acorta el recorrido.'],
     optimize: ['Ideal para entrenar cerca del fallo con seguridad.', 'Pausa de 1 s abajo para evitar rebote.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hip', at: [78, 135], props: [...seat(78, 135), ...backrest(78, 135, 4)],
-      A: [182, 90, 90, 90, 0],
-      B: [182, -100, 90, 90, 0],
-    },
   },
   {
     id: 'pec_deck',
@@ -136,11 +111,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['No lleves los codos más atrás de la línea del torso.'],
     optimize: ['El estiramiento controlado del pecho es buena fuente de hipertrofia.', '10–20 repeticiones funcionan bien.'],
     tempo: '1 s cierre · 3 s apertura',
-    anim: {
-      anchor: 'hip', at: [78, 135], props: [...seat(78, 135), ...backrest(78, 135, 4)],
-      A: [182, -85, 180, 90, 0],
-      B: [182, 80, 180, 90, 0],
-    },
   },
   {
     id: 'cruce_poleas',
@@ -162,11 +132,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Detén el recorrido cuando el hombro empiece a "irse" hacia delante.'],
     optimize: ['Mantiene tensión en el pecho todo el recorrido (a diferencia de las mancuernas).'],
     tempo: '1 s cierre · 3 s apertura',
-    anim: {
-      anchor: 'foot', at: [100, 170],
-      A: [172, -115, -115, 15, -5, -15, -10],
-      B: [172, 35, 35, 15, -5, -15, -10],
-    },
   },
   {
     id: 'flexiones',
@@ -188,11 +153,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Si no puedes hacer 8 con buena forma, apoya las manos en un banco (inclinadas).'],
     optimize: ['Añade peso en la espalda o pies elevados cuando pases de 20 repeticiones.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hand', at: [150, 168],
-      A: [105, 0, 0, -78, -78],
-      B: [97, -65, 25, -82, -82],
-    },
   },
   {
     id: 'fondos',
@@ -214,11 +174,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Si hay molestia en la parte frontal del hombro, limita la profundidad o usa press en máquina.'],
     optimize: ['Cuando superes 12 reps, añade lastre con cinturón.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hand', at: [100, 92], props: [{ k: 'l', x1: 84, y1: 92, x2: 122, y2: 92, w: 5 }, { k: 'l', x1: 122, y1: 92, x2: 122, y2: 170, w: 3 }],
-      A: [180, 0, 0, 0, -30],
-      B: [160, -90, 10, 8, -45],
-    },
   },
 
   // ───────── ESPALDA ─────────
@@ -243,11 +198,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['No bajes la barra tras la nuca: estresa el hombro y no mejora el resultado.'],
     optimize: ['Estira del todo arriba: el rango completo ayuda al crecimiento.', '8–12 repeticiones cerca del fallo.'],
     tempo: '1 s tirón · 2–3 s subida',
-    anim: {
-      anchor: 'hip', at: [85, 138], props: seat(85, 138),
-      A: [195, 168, 175, 80, 0],
-      B: [195, 12, 172, 80, 0],
-    },
   },
   {
     id: 'dominadas',
@@ -269,11 +219,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Si no completas una, usa dominadas asistidas o jalón al pecho.'],
     optimize: ['Cuando pases de 12 reps, añade lastre.', 'Bajar lento (3 s) es muy eficaz para progresar.'],
     tempo: '1 s subida · 3 s bajada',
-    anim: {
-      anchor: 'hand', at: [100, 24], props: [{ k: 'l', x1: 60, y1: 24, x2: 140, y2: 24, w: 5 }, { k: 'l', x1: 140, y1: 24, x2: 140, y2: 170, w: 3 }],
-      A: [180, 180, 180, 0, -30],
-      B: [188, 15, 172, 0, -35],
-    },
   },
   {
     id: 'remo_polea',
@@ -296,11 +241,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Mantén la espalda neutra: si se redondea, baja el peso.'],
     optimize: ['Pausa de 1 s con el pecho "abierto" y las escápulas juntas.', '8–15 repeticiones.'],
     tempo: '1 s tirón · 2–3 s vuelta',
-    anim: {
-      anchor: 'hip', at: [70, 138], props: seat(70, 138),
-      A: [150, 90, 90, 80, 30],
-      B: [180, -80, 92, 80, 30],
-    },
   },
   {
     id: 'remo_maquina',
@@ -323,11 +263,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['El apoyo en el pecho protege la zona lumbar.'],
     optimize: ['Excelente para llevar la serie cerca del fallo sin que la técnica falle.'],
     tempo: '1 s tirón · 2–3 s vuelta',
-    anim: {
-      anchor: 'hip', at: [70, 138], props: [...seat(70, 138), { k: 'l', x1: 92, y1: 90, x2: 98, y2: 128, w: 7 }],
-      A: [168, 95, 90, 80, 20],
-      B: [180, -85, 92, 80, 20],
-    },
   },
   {
     id: 'remo_barra',
@@ -350,11 +285,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Si no controlas la zona lumbar, usa remo con apoyo en el pecho.'],
     optimize: ['Torso más horizontal → más trabajo de espalda alta.'],
     tempo: '1 s tirón · 2 s bajada',
-    anim: {
-      anchor: 'foot', at: [100, 170], load: 'hand',
-      A: [112, 5, 0, 25, -15],
-      B: [112, -110, 0, 25, -15],
-    },
   },
   {
     id: 'remo_mancuerna',
@@ -377,11 +307,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Mantén la espalda neutra y el core activo.'],
     optimize: ['Trabaja cada lado por separado: detectas y corriges asimetrías.'],
     tempo: '1 s tirón · 2 s bajada',
-    anim: {
-      anchor: 'foot', at: [100, 170], load: 'hand',
-      A: [100, 5, 0, 20, -10],
-      B: [100, -105, 0, 20, -10],
-    },
   },
   {
     id: 'peso_muerto',
@@ -404,11 +329,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Empieza ligero y aprende la técnica; sube el peso poco a poco.', 'Si pierdes la espalda neutra, la serie terminó.'],
     optimize: ['Ejercicio de mucha fatiga: 1–2 días de descanso extra si lo entrenas fuerte.', 'Series de 3–6 reps para fuerza.'],
     tempo: 'Subida firme · 2 s bajada',
-    anim: {
-      anchor: 'foot', at: [100, 170], load: 'hand',
-      A: [180, 0, 0, 0, 0],
-      B: [125, 0, 0, 38, -15],
-    },
   },
   {
     id: 'face_pull',
@@ -431,11 +351,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Excelente para la salud del hombro: usa cargas ligeras y mucho control.'],
     optimize: ['15–20 reps. Buen complemento para empujar tanto como se tira.'],
     tempo: '1 s tirón · 2 s vuelta',
-    anim: {
-      anchor: 'foot', at: [100, 170],
-      A: [180, 90, 90, 0, 0],
-      B: [180, -75, 85, 0, 0],
-    },
   },
 
   // ───────── HOMBROS ─────────
@@ -460,11 +375,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Si el hombro pellizca, prueba con agarre neutro (palmas enfrentadas).'],
     optimize: ['Sentado con respaldo estabiliza más el cuerpo y permite empujar más fuerte.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'foot', at: [100, 170], load: 'hand',
-      A: [180, 12, 175, 0, 0],
-      B: [180, 175, 180, 0, 0],
-    },
   },
   {
     id: 'press_hombro_maq',
@@ -486,11 +396,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Detén la bajada si sientes pellizco en el hombro.'],
     optimize: ['Seguro para llegar cerca del fallo.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hip', at: [78, 135], props: [...seat(78, 135), ...backrest(78, 135, 4)],
-      A: [182, 12, 175, 90, 0],
-      B: [182, 175, 180, 90, 0],
-    },
   },
   {
     id: 'elev_laterales',
@@ -512,11 +417,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Usa un peso que te permita control; el deltoides lateral es pequeño.'],
     optimize: ['Series de 12–20 repeticiones. La tensión continua (poleas) funciona muy bien.'],
     tempo: '1 s subida · 2–3 s bajada',
-    anim: {
-      view: 'front', anchor: 'foot', at: [100, 170],
-      A: [8, 6, 8, 3],
-      B: [88, 80, 8, 3],
-    },
   },
   {
     id: 'elev_laterales_polea',
@@ -538,11 +438,6 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Mantén el cuello relajado.'],
     optimize: ['La polea mantiene tensión también abajo, donde la mancuerna casi no la tiene.'],
     tempo: '1 s subida · 2–3 s bajada',
-    anim: {
-      view: 'front', anchor: 'foot', at: [100, 170],
-      A: [6, 4, 8, 3],
-      B: [85, 78, 8, 3],
-    },
   },
   {
     id: 'pajaros_maquina',
@@ -564,10 +459,5 @@ export const EXERCISES_A: Exercise[] = [
     safety: ['Cargas moderadas y control.'],
     optimize: ['Imprescindible si haces mucho press: equilibra la salud del hombro.'],
     tempo: '1 s apertura · 2 s vuelta',
-    anim: {
-      view: 'front', anchor: 'foot', at: [100, 170],
-      A: [60, 20, 8, 3],
-      B: [95, 70, 8, 3],
-    },
   },
 ];

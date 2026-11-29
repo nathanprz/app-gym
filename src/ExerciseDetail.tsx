@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import Figure from './Figure';
+import Figure, { muscleGroups } from './Figure';
 import VideoClip from './VideoClip';
 import { VIDEOS } from './videos';
 import { Exercise, GROUP_NAMES } from './exTypes';
@@ -42,7 +42,7 @@ export default function ExerciseDetail({ ex, onClose }: { ex: Exercise; onClose:
             <VideoClip source={VIDEOS[ex.id]} size={260} />
           ) : (
             <>
-              <Figure anim={ex.anim} size={260} playing={playing} periodMs={slow ? 6500 : 3600} />
+              <Figure anim={ex.anim} groups={muscleGroups(ex)} size={260} playing={playing} periodMs={slow ? 6500 : 3600} />
               <View style={[s.row, { gap: 8, marginTop: 10 }]}>
                 <TouchableOpacity style={s.btnGhost} onPress={() => setPlaying((p) => !p)}>
                   <Text style={s.btnGhostText}>{playing ? '⏸ Pausar' : '▶ Reproducir'}</Text>

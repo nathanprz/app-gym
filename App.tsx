@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
 import ExercisesScreen from './src/ExercisesScreen';
 import PlanCard from './src/PlanCard';
 import SummaryScreen from './src/SummaryScreen';
@@ -72,14 +73,14 @@ export default function App() {
       ) : (
         <>
           <View style={{ flex: 1 }}>
-            {tab === 'routines' && <RoutinesScreen routines={routines} onChange={changeRoutines} onStart={setActive} header={<PlanCard settings={settings} onSettings={changeSettings} logs={logs} />} />}
+            {tab === 'routines' && <RoutinesScreen routines={routines} myEquipment={settings.equipment} onChange={changeRoutines} onStart={setActive} header={<PlanCard settings={settings} onSettings={changeSettings} logs={logs} />} />}
             {tab === 'exercises' && <ExercisesScreen myEquipment={settings.equipment} />}
             {tab === 'gym' && (
               <MyGymScreen
                 settings={settings}
                 onSettings={changeSettings}
                 onApply={(r) => {
-                  changeRoutines(r);
+                  changeRoutines([...routines, ...r]);
                   setTab('routines');
                 }}
               />
@@ -102,17 +103,23 @@ export default function App() {
             {tab === 'science' && <ScienceScreen />}
           </View>
           <View style={{ flexDirection: 'row', backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.border }}>
-            {([
-              ['routines', '🏋️\nRutinas'],
-              ['exercises', '🎬\nEjercicios'],
-              ['gym', '🏢\nMi gym'],
-              ['progress', '📈\nProgreso'],
-              ['science', '🔬\nCiencia'],
-            ] as [Tab, string][]).map(([key, label]) => (
-              <TouchableOpacity key={key} style={{ flex: 1, paddingVertical: 10, alignItems: 'center' }} onPress={() => setTab(key)}>
-                <Text style={{ color: tab === key ? C.accent : C.dim, fontWeight: '700', fontSize: 11, textAlign: 'center' }}>{label}</Text>
-              </TouchableOpacity>
-            ))}
+            {(
+              [
+                ['routines', 'Rutinas', 'clipboard'],
+                ['exercises', 'Ejercicios', 'body'],
+                ['gym', 'Mi gym', 'storefront'],
+                ['progress', 'Progreso', 'stats-chart'],
+                ['science', 'Ciencia', 'flask'],
+              ] as [Tab, string, string][]
+            ).map(([key, label, icon]) => {
+              const on = tab === key;
+              return (
+                <TouchableOpacity key={key} style={{ flex: 1, paddingTop: 9, paddingBottom: 8, alignItems: 'center', gap: 3 }} onPress={() => setTab(key)}>
+                  <Ionicons name={(on ? icon : `${icon}-outline`) as keyof typeof Ionicons.glyphMap} size={23} color={on ? C.accent : C.dim} />
+                  <Text style={{ color: on ? C.accent : C.dim, fontWeight: '700', fontSize: 10.5 }}>{label}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </>
       )}

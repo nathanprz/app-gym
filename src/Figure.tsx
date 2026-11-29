@@ -1,11 +1,25 @@
-import React, { useEffect, useState } from 'react';
-import Svg, { Circle, Line, Rect } from 'react-native-svg';
-import { Anim, GROUND, frameAt, pingPong } from './rig';
-import { C } from './theme';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Line, Polygon, Rect, Stop } from 'react-native-svg';
+import { Exercise } from './exTypes';
+import { animBounds, renderAnim } from './render';
+import { Anim, pingPong } from './rig2';
 
-type Props = { anim: Anim; size?: number; playing?: boolean; periodMs?: number; still?: 0 | 1 };
+export const muscleGroups = (ex: Pick<Exercise, 'group' | 'hl'>) => [
+  { g: ex.group as string, strong: true },
+  ...(ex.hl ?? []).filter((g) => g !== ex.group).map((g) => ({ g: g as string, strong: false })),
+];
 
-export default function Figure({ anim, size = 220, playing = true, periodMs = 3600, still = 0 }: Props) {
+type Props = {
+  anim: Anim;
+  groups: { g: string; strong: boolean }[];
+  size?: number;
+  playing?: boolean;
+  periodMs?: number;
+  still?: number;
+};
+
+export default function Figure({ anim, groups, size = 220, playing = true, periodMs = 3600, still = 0 }: Props) {
   const [t, setT] = useState<number>(still);
 
   useEffect(() => {
@@ -18,39 +32,29 @@ export default function Figure({ anim, size = 220, playing = true, periodMs = 36
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing, periodMs, still]);
+  }, [playing, periodMs]);
 
-  const f = frameAt(anim, playing ? t : still);
+  const bb = useMemo(() => animBounds(anim), [anim]);
+  const vb = `${bb.cx - bb.size / 2} ${bb.cy - bb.size / 2} ${bb.size} ${bb.size}`;
+  const prims = useMemo(() => renderAnim(anim, playing ? t : still, groups), [anim, groups, playing, t, still]);
+
   return (
-    <Svg width={size} height={size} viewBox="0 0 200 200">
-      <Rect x={0} y={0} width={200} height={200} rx={14} fill="#15171B" />
-      <Line x1={6} y1={GROUND + 4} x2={194} y2={GROUND + 4} stroke="#2C2F38" strokeWidth={2} />
-      {(anim.props ?? []).map((p, i) =>
-        p.k === 'l' ? (
-          <Line key={i} x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} stroke="#5A5F6E" strokeWidth={p.w ?? 3} strokeLinecap="round" />
-        ) : (
-          <Circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#5A5F6E" />
-        ),
-      )}
-      {f.segs.map((s, i) => (
-        <Line
-          key={i}
-          x1={s.x1}
-          y1={s.y1}
-          x2={s.x2}
-          y2={s.y2}
-          stroke={s.far ? '#7C9A3A' : C.accent}
-          strokeWidth={s.w ?? 6}
-          strokeLinecap="round"
-        />
-      ))}
-      <Circle cx={f.head.x} cy={f.head.y} r={f.head.r} fill={C.accent} />
-      {f.load && (
-        <>
-          <Circle cx={f.load.x} cy={f.load.y} r={f.load.r} fill="#FF5C5C" />
-          <Circle cx={f.load.x} cy={f.load.y} r={2.5} fill="#15171B" />
-        </>
-      )}
+    <View style={{ width: size, height: size, borderRadius: Math.max(8, size * 0.06), overflow: 'hidden' }}>
+    <Svg width={size} height={size} viewBox={vb}>
+      <Defs>
+        <LinearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#1C1F26" />
+          <Stop offset="1" stopColor="#12141A" />
+        </LinearGradient>
+      </Defs>
+      <Rect x={bb.cx - bb.size / 2 - 200} y={bb.cy - bb.size / 2 - 200} width={bb.size + 400} height={bb.size + 400} fill="url(#bg)" />
+      {prims.map((p, i) => {
+        if (p.t === 'poly') return <Polygon key={i} points={p.pts.map((q) => q.join(',')).join(' ')} fill={p.fill} opacity={p.op ?? 1} />;
+        if (p.t === 'circle')
+          return <Circle key={i} cx={p.cx} cy={p.cy} r={p.r} fill={p.fill} stroke={p.stroke} strokeWidth={p.sw} opacity={p.op ?? 1} />;
+        return <Line key={i} x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} stroke={p.stroke} strokeWidth={p.sw} strokeLinecap="round" opacity={p.op ?? 1} />;
+      })}
     </Svg>
+    </View>
   );
 }

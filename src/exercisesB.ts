@@ -1,7 +1,7 @@
-import { Exercise, backrest, bench, seat } from './exTypes';
+import { ExerciseData } from './exTypes';
 
 /** Brazos, piernas, glúteos, gemelos y core. */
-export const EXERCISES_B: Exercise[] = [
+export const EXERCISES_B: ExerciseData[] = [
   // ───────── BÍCEPS ─────────
   {
     id: 'curl_barra',
@@ -23,7 +23,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['La barra Z reduce la tensión en las muñecas.'],
     optimize: ['El estiramiento completo abajo suma crecimiento.', '8–15 reps cerca del fallo.'],
     tempo: '1 s subida · 2–3 s bajada',
-    anim: { anchor: 'foot', at: [100, 170], load: 'hand', A: [180, 3, 3, 0, 0], B: [180, 5, 155, 0, 0] },
   },
   {
     id: 'curl_mancuernas',
@@ -45,7 +44,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Peso controlable: el bíceps se lesiona más al "tirar" con impulso.'],
     optimize: ['Alterna brazos o trabaja ambos; cuida el control del descenso.'],
     tempo: '1 s subida · 2–3 s bajada',
-    anim: { anchor: 'foot', at: [100, 170], load: 'hand', A: [180, 3, 3, 0, 0], B: [180, 5, 155, 0, 0] },
   },
   {
     id: 'curl_martillo',
@@ -63,7 +61,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Agarre amigable para muñecas y codos.'],
     optimize: ['Desarrolla el grosor del brazo: braquial y antebrazo.'],
     tempo: '1 s subida · 2 s bajada',
-    anim: { anchor: 'foot', at: [100, 170], load: 'hand', A: [180, 3, 3, 0, 0], B: [180, 5, 155, 0, 0] },
   },
   {
     id: 'curl_predicador',
@@ -85,11 +82,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Cuida la extensión final: no la fuerces con carga alta (tensión en el tendón del bíceps).'],
     optimize: ['El apoyo elimina el balanceo y aísla el bíceps.'],
     tempo: '1 s subida · 3 s bajada',
-    anim: {
-      anchor: 'hip', at: [78, 135], load: 'hand', props: [...seat(78, 135), { k: 'l', x1: 92, y1: 106, x2: 116, y2: 138, w: 7 }],
-      A: [175, 48, 48, 85, 0],
-      B: [175, 48, 170, 85, 0],
-    },
   },
   {
     id: 'curl_polea',
@@ -107,7 +99,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Peso moderado para mantener la forma.'],
     optimize: ['La polea mantiene tensión incluso abajo.'],
     tempo: '1 s subida · 2–3 s bajada',
-    anim: { anchor: 'foot', at: [100, 170], load: 'hand', A: [180, 3, 3, 0, 0], B: [180, 5, 155, 0, 0] },
   },
 
   // ───────── TRÍCEPS ─────────
@@ -131,7 +122,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Evita cargas que te obliguen a balancear.'],
     optimize: ['Complementa con un movimiento sobre la cabeza (trabaja la cabeza larga).'],
     tempo: '1 s bajada · 2 s subida',
-    anim: { anchor: 'foot', at: [100, 170], A: [175, 3, 95, 0, 0], B: [175, 3, 3, 0, 0] },
   },
   {
     id: 'press_frances',
@@ -153,11 +143,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Baja la barra detrás de la cabeza (no a la frente) si molestan los codos.'],
     optimize: ['El ángulo detrás de la cabeza estira más la cabeza larga del tríceps.'],
     tempo: '3 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hip', at: [85, 138], load: 'hand', props: bench(144),
-      A: [-90, 180, 180, 100, 5],
-      B: [-90, 180, -80, 100, 5],
-    },
   },
   {
     id: 'ext_cabeza',
@@ -179,7 +164,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Siéntate con respaldo si te arqueas.'],
     optimize: ['Entrenar el tríceps con el brazo sobre la cabeza estira más la cabeza larga.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: { anchor: 'foot', at: [100, 170], load: 'hand', A: [180, 180, 180, 0, 0], B: [180, 180, -70, 0, 0] },
   },
   {
     id: 'fondos_banco',
@@ -201,11 +185,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Si hay molestia en el hombro, prefiere pushdown o press cerrado.'],
     optimize: ['Pies más lejos = más difícil.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hand', at: [100, 112], props: [{ k: 'l', x1: 60, y1: 112, x2: 118, y2: 112, w: 7 }],
-      A: [170, 0, 0, 85, 10],
-      B: [165, -45, 5, 80, 10],
-    },
   },
 
   // ───────── CUÁDRICEPS ─────────
@@ -230,11 +209,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Usa soportes de seguridad del rack a la altura adecuada.', 'No bloquees las rodillas de golpe arriba.'],
     optimize: ['Mayor profundidad = más rango y mayor trabajo de glúteos y cuádriceps.', 'Zapatos estables o con ligera elevación de talón si te falta movilidad de tobillo.'],
     tempo: '2–3 s bajada · subida potente',
-    anim: {
-      anchor: 'foot', at: [100, 170], load: 'shoulder',
-      A: [180, -20, 150, 0, 0],
-      B: [140, -20, 150, 78, -40],
-    },
   },
   {
     id: 'sentadilla_goblet',
@@ -256,11 +230,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Gran ejercicio para aprender el patrón de sentadilla con poco riesgo.'],
     optimize: ['Pausa de 1 s abajo para mejorar el control.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'foot', at: [100, 170], load: 'hand',
-      A: [180, 18, 170, 0, 0],
-      B: [158, 18, 170, 80, -38],
-    },
   },
   {
     id: 'prensa',
@@ -282,11 +251,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Detén la bajada cuando la espalda baja empiece a despegarse.', 'Nunca apoyes las manos en las rodillas para empujar.'],
     optimize: ['Pies más altos → más glúteos/isquios; más bajos → más cuádriceps.'],
     tempo: '2–3 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hip', at: [55, 130], props: [{ k: 'l', x1: 48, y1: 136, x2: 14, y2: 92, w: 7 }, { k: 'l', x1: 150, y1: 80, x2: 135, y2: 104, w: 3 }],
-      A: [-135, 70, 60, 112, 112],
-      B: [-135, 70, 60, 138, 98],
-    },
   },
   {
     id: 'hack',
@@ -308,11 +272,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Libera los seguros solo al empezar la serie.'],
     optimize: ['Pies más bajos y juntos acentúan el cuádriceps.'],
     tempo: '2–3 s bajada · 1 s subida',
-    anim: {
-      anchor: 'foot', at: [100, 170], props: [{ k: 'l', x1: 70, y1: 60, x2: 58, y2: 170, w: 5 }],
-      A: [188, 0, 0, 0, 0],
-      B: [165, 0, 0, 70, -30],
-    },
   },
   {
     id: 'ext_cuadriceps',
@@ -334,11 +293,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Si hay molestia en la rodilla, acorta el rango o baja la carga.'],
     optimize: ['El recto femoral trabaja bien con la cadera flexionada: inclina el respaldo atrás si puedes.'],
     tempo: '1 s subida · 2–3 s bajada',
-    anim: {
-      anchor: 'hip', at: [78, 135], props: [...seat(78, 135), ...backrest(78, 135, 6)],
-      A: [182, 20, 70, 90, 3],
-      B: [182, 20, 70, 90, 82],
-    },
   },
   {
     id: 'zancadas',
@@ -360,11 +314,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Si te cuesta el equilibrio, apóyate en un soporte.'],
     optimize: ['Añade mancuernas cuando domines la técnica.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'foot', at: [120, 170],
-      A: [180, 0, 0, 10, 0, -5, 0],
-      B: [180, 0, 0, 80, -2, -15, -100],
-    },
   },
 
   // ───────── ISQUIOS / GLÚTEOS ─────────
@@ -389,11 +338,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Baja solo hasta donde mantengas la espalda neutra.'],
     optimize: ['Excelente para isquios: son músculos que trabajan en su posición estirada.'],
     tempo: '3 s bajada · 1 s subida',
-    anim: {
-      anchor: 'foot', at: [100, 170], load: 'hand',
-      A: [180, 0, 0, 0, 0],
-      B: [112, 0, 0, 14, -6],
-    },
   },
   {
     id: 'curl_femoral',
@@ -415,11 +359,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Cuida la zona lumbar: no arquees.'],
     optimize: ['Hacerlo sentado trabaja más los isquios que tumbado porque quedan más estirados.'],
     tempo: '1 s subida · 3 s bajada',
-    anim: {
-      anchor: 'hip', at: [125, 132], props: [{ k: 'l', x1: 30, y1: 140, x2: 160, y2: 140, w: 7 }, { k: 'l', x1: 40, y1: 140, x2: 40, y2: 170, w: 3 }, { k: 'l', x1: 150, y1: 140, x2: 150, y2: 170, w: 3 }],
-      A: [88, 80, 88, -88, -88],
-      B: [88, 80, 88, -88, -170],
-    },
   },
   {
     id: 'hip_thrust',
@@ -442,11 +381,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Usa almohadilla para la barra y bloquéala con un compañero si hace falta.'],
     optimize: ['Pausa de 1 s arriba. Es de los mejores ejercicios para glúteos por su tensión en acortamiento.'],
     tempo: '1 s subida · 1 s pausa · 2 s bajada',
-    anim: {
-      anchor: 'foot', at: [112, 170], load: 'hip', props: [{ k: 'l', x1: 10, y1: 146, x2: 44, y2: 146, w: 8 }, { k: 'l', x1: 26, y1: 146, x2: 26, y2: 170, w: 3 }],
-      A: [-98, 40, 70, 100, 10],
-      B: [-80, 40, 70, 80, -5],
-    },
   },
   {
     id: 'abductores',
@@ -468,7 +402,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Si la espalda baja se despega, reduce el peso.'],
     optimize: ['Complementa el hip thrust para el glúteo medio.'],
     tempo: '1 s apertura · 2 s vuelta',
-    anim: { view: 'front', anchor: 'foot', at: [100, 170], A: [0, 0, 8, 8], B: [0, 0, 38, 38] },
   },
   {
     id: 'aductores',
@@ -486,7 +419,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['No fuerces un rango extremo: los aductores se lesionan con tirones.'],
     optimize: ['Útil si quieres rodillas y cadera estables.'],
     tempo: '1 s cierre · 3 s apertura',
-    anim: { view: 'front', anchor: 'foot', at: [100, 170], A: [0, 0, 35, 35], B: [0, 0, 6, 6] },
   },
   {
     id: 'hiperextensiones',
@@ -504,11 +436,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Evita arquear de más: llega a la línea recta y para.'],
     optimize: ['Añade un disco al pecho cuando domines 15 repeticiones.'],
     tempo: '2 s bajada · 1 s subida',
-    anim: {
-      anchor: 'hip', at: [95, 100], props: [{ k: 'l', x1: 70, y1: 114, x2: 106, y2: 114, w: 7 }, { k: 'l', x1: 50, y1: 118, x2: 50, y2: 170, w: 3 }],
-      A: [35, 45, -30, -80, -80],
-      B: [100, 45, -30, -80, -80],
-    },
   },
 
   // ───────── GEMELOS ─────────
@@ -532,11 +459,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Controla la bajada para proteger el tendón de Aquiles.'],
     optimize: ['Los gemelos responden bien a repeticiones lentas con pausa en el estiramiento.'],
     tempo: '2 s bajada · pausa · 1 s subida',
-    anim: {
-      anchor: 'foot', at: [100, 170], load: 'shoulder',
-      A: [180, -20, 150, 0, 0, 0, 0, 0],
-      B: [180, -20, 150, 0, 0, 0, 0, 12],
-    },
   },
   {
     id: 'gemelos_sentado',
@@ -554,11 +476,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Sin impulsos: el tendón de Aquiles debe cargarse suave.'],
     optimize: ['Con rodillas dobladas el sóleo trabaja más: complementa los gemelos de pie.'],
     tempo: '2 s bajada · pausa · 1 s subida',
-    anim: {
-      anchor: 'foot', at: [120, 170], load: 'hip',
-      A: [180, 10, 60, 80, 0, 80, 0, 0],
-      B: [180, 10, 60, 80, 0, 80, 0, 12],
-    },
   },
 
   // ───────── CORE ─────────
@@ -582,11 +499,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Si la espalda baja se hunde, termina la serie.'],
     optimize: ['Series de 20–40 s con muy buena técnica rinden más que 2 minutos con mala postura.'],
     tempo: 'Isométrico 20–45 s',
-    anim: {
-      anchor: 'foot', at: [32, 170],
-      A: [103, 0, 90, -77, -77],
-      B: [104, 0, 90, -76, -76],
-    },
   },
   {
     id: 'crunch_maquina',
@@ -604,11 +516,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Rango moderado y control; no hace falta forzar la flexión.'],
     optimize: ['Series de 10–20 con pausa en la contracción.'],
     tempo: '1 s contracción · 2 s vuelta',
-    anim: {
-      anchor: 'hip', at: [78, 135], props: [...seat(78, 135), ...backrest(78, 135, 2)],
-      A: [182, 25, 150, 90, 0],
-      B: [135, 25, 150, 90, 0],
-    },
   },
   {
     id: 'elev_piernas',
@@ -626,11 +533,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Empieza con rodillas dobladas. Si el agarre falla, usa correas.'],
     optimize: ['La inclinación de la pelvis es lo que trabaja el abdomen.'],
     tempo: '1 s subida · 3 s bajada',
-    anim: {
-      anchor: 'hand', at: [100, 22], props: [{ k: 'l', x1: 60, y1: 22, x2: 140, y2: 22, w: 5 }, { k: 'l', x1: 140, y1: 22, x2: 140, y2: 170, w: 3 }],
-      A: [180, 180, 180, 0, 0],
-      B: [180, 180, 180, 95, 20],
-    },
   },
 
   // ───────── PESO CORPORAL (sin equipo) ─────────
@@ -650,7 +552,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Si te falta movilidad de tobillo, eleva un poco los talones.'],
     optimize: ['Pausa de 2 s abajo y repeticiones lentas (3 s) aumentan la dificultad sin peso.'],
     tempo: '3 s bajada · 1 s subida',
-    anim: { anchor: 'foot', at: [100, 170], A: [180, 90, 90, 0, 0], B: [150, 90, 90, 78, -38] },
   },
   {
     id: 'puente_gluteos',
@@ -668,11 +569,6 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Sube solo hasta la línea recta: más arriba solo carga la espalda.'],
     optimize: ['Pasa a una pierna o añade peso en la cadera cuando te resulte fácil.'],
     tempo: '1 s subida · 1 s pausa · 2 s bajada',
-    anim: {
-      anchor: 'foot', at: [112, 170], props: [{ k: 'l', x1: 10, y1: 146, x2: 44, y2: 146, w: 8 }, { k: 'l', x1: 26, y1: 146, x2: 26, y2: 170, w: 3 }],
-      A: [-98, 40, 70, 100, 10],
-      B: [-80, 40, 70, 80, -5],
-    },
   },
   {
     id: 'gemelos_corporal',
@@ -690,6 +586,5 @@ export const EXERCISES_B: Exercise[] = [
     safety: ['Baja lento para proteger el tendón de Aquiles.'],
     optimize: ['Cuando hagas 20 con dos piernas, pasa a una sola.'],
     tempo: '2 s bajada · pausa · 1 s subida',
-    anim: { anchor: 'foot', at: [100, 170], A: [180, 0, 0, 0, 0, 0, 0, 0], B: [180, 0, 0, 0, 0, 0, 0, 12] },
   },
 ];

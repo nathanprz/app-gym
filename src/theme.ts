@@ -26,6 +26,7 @@ export const s = StyleSheet.create({
   btnGhost: { backgroundColor: C.card2, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, alignItems: 'center' },
   btnGhostText: { color: C.text, fontWeight: '600' },
   input: {
+    minWidth: 0,
     backgroundColor: C.card2,
     color: C.text,
     borderRadius: 10,

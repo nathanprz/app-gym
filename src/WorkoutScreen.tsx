@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, Text, TextInput, TouchableOpacity, Vibration, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useKeepAwake } from 'expo-keep-awake';
 import ExerciseDetail from './ExerciseDetail';
+import PlateCalculator from './PlateCalculator';
 import { byId, byName } from './exercises';
 import { EntryLog, Routine, WorkoutLog, progressionHint, uid } from './store';
-import PlateCalculator from './PlateCalculator';
 import { warmupSets } from './tools';
 import { C, s } from './theme';
 
@@ -15,12 +16,7 @@ const REST_OPTIONS = [60, 90, 120, 180];
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 const num = (v: string) => Number(v.replace(',', '.')) || 0;
 
-type Props = {
-  routine: Routine;
-  logs: WorkoutLog[];
-  onFinish: (log: WorkoutLog) => void;
-  onCancel: () => void;
-};
+type Props = { routine: Routine; logs: WorkoutLog[]; onFinish: (log: WorkoutLog) => void; onCancel: () => void };
 
 export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Props) {
   useKeepAwake();
@@ -60,9 +56,7 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
   }, []);
 
   const update = (ei: number, si: number, patch: Partial<SetState>) =>
-    setEntries((prev) =>
-      prev.map((e, i) => (i !== ei ? e : { ...e, sets: e.sets.map((x, j) => (j === si ? { ...x, ...patch } : x)) })),
-    );
+    setEntries((prev) => prev.map((e, i) => (i !== ei ? e : { ...e, sets: e.sets.map((x, j) => (j === si ? { ...x, ...patch } : x)) })));
 
   const toggle = (ei: number, si: number) => {
     const wasDone = entries[ei].sets[si].done;
@@ -79,6 +73,9 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
       }),
     );
 
+  const totalSets = entries.reduce((a, e) => a + e.sets.length, 0);
+  const doneSets = entries.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0);
+
   const finish = () => {
     const logEntries: EntryLog[] = entries
       .map((e) => ({
@@ -87,16 +84,10 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
       }))
       .filter((e) => e.sets.length);
     if (!logEntries.length) {
-      Alert.alert('Nada que guardar', 'Marca al menos una serie como hecha (✓).');
+      Alert.alert('Nada que guardar', 'Marca al menos una serie como hecha con la casilla ✓.');
       return;
     }
-    onFinish({
-      id: uid(),
-      date: new Date().toISOString(),
-      routineName: routine.name,
-      durationSec: elapsed,
-      entries: logEntries,
-    });
+    onFinish({ id: uid(), date: new Date().toISOString(), routineName: routine.name, durationSec: elapsed, entries: logEntries });
   };
 
   const cancel = () =>
@@ -116,7 +107,10 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
           <View style={{ flex: 1 }}>
             <Text style={s.h2} numberOfLines={1}>{routine.name}</Text>
             <Text style={s.dim}>Tiempo {fmt(elapsed)}</Text>
-            <TouchableOpacity onPress={() => setShowPlates(true)}><Text style={{ color: C.accent, fontSize: 12, marginTop: 2 }}>🧮 Calculadora de discos</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => setShowPlates(true)} style={[s.row, { marginTop: 3, gap: 4 }]}>
+              <Ionicons name="calculator-outline" size={14} color={C.accent} />
+              <Text style={{ color: C.accent, fontSize: 12 }}>Calculadora de discos</Text>
+            </TouchableOpacity>
           </View>
           {rest > 0 ? (
             <TouchableOpacity onPress={() => setRest(0)} style={{ alignItems: 'center' }}>
@@ -126,107 +120,96 @@ export default function WorkoutScreen({ routine, logs, onFinish, onCancel }: Pro
           ) : (
             <View style={[s.row, { gap: 6 }]}>
               {REST_OPTIONS.map((r) => (
-                <TouchableOpacity
-                  key={r}
-                  onPress={() => setRestLen(r)}
-                  style={[s.btnGhost, { paddingHorizontal: 9, paddingVertical: 6 }, restLen === r && { backgroundColor: C.accent }]}
-                >
+                <TouchableOpacity key={r} onPress={() => setRestLen(r)} style={[s.btnGhost, { paddingHorizontal: 9, paddingVertical: 6 }, restLen === r && { backgroundColor: C.accent }]}>
                   <Text style={[s.btnGhostText, { fontSize: 12 }, restLen === r && { color: C.accentText }]}>{r}s</Text>
                 </TouchableOpacity>
               ))}
             </View>
           )}
         </View>
+        <View style={[s.row, { marginTop: 10, gap: 8 }]}>
+          <View style={{ flex: 1, height: 8, backgroundColor: C.card2, borderRadius: 4 }}>
+            <View style={{ width: `${totalSets ? (doneSets / totalSets) * 100 : 0}%`, height: 8, backgroundColor: C.accent, borderRadius: 4 }} />
+          </View>
+          <Text style={{ color: C.text, fontWeight: '800', fontSize: 13 }}>{doneSets}/{totalSets} series</Text>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
-        {entries.map((e, ei) => (
-          <View key={e.name + ei} style={s.card}>
-            <View style={[s.row, { justifyContent: 'space-between', marginBottom: 4 }]}>
-              <Text style={[s.h2, { flex: 1 }]}>{e.name}</Text>
-              {(routine.exercises[ei]?.exId ?? byName(e.name)?.id) && (
-                <TouchableOpacity style={s.btnGhost} onPress={() => setInfoId((routine.exercises[ei]?.exId ?? byName(e.name)?.id) as string)}>
-                  <Text style={s.btnGhostText}>▶ Cómo se hace</Text>
+        {entries.map((e, ei) => {
+          const plan = routine.exercises[ei];
+          const exId = plan?.exId ?? byName(e.name)?.id;
+          const done = e.sets.filter((x) => x.done).length;
+          const hint = progressionHint(e.name, plan?.reps, logs);
+          const finished = done >= e.sets.length && e.sets.length > 0;
+          return (
+            <View key={e.name + ei} style={[s.card, finished && { borderColor: C.accent }]}>
+              <View style={[s.row, { justifyContent: 'space-between' }]}>
+                <Text style={[s.h2, { flex: 1 }]}>{e.name}</Text>
+                {exId && (
+                  <TouchableOpacity style={[s.btnGhost, s.row, { gap: 4, paddingVertical: 7 }]} onPress={() => setInfoId(exId)}>
+                    <Ionicons name="play-circle-outline" size={18} color={C.text} />
+                    <Text style={[s.btnGhostText, { fontSize: 12 }]}>Cómo se hace</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              <View style={[s.row, { justifyContent: 'space-between', marginTop: 8 }]}>
+                <Text style={s.dim}>
+                  Objetivo: {plan?.sets ?? e.sets.length} series{plan?.reps ? ` × ${plan.reps} reps` : ''}
+                </Text>
+                <View style={[s.row, { gap: 4 }]}>
+                  {e.sets.map((x, i) => (
+                    <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: x.done ? C.accent : 'transparent', borderWidth: 2, borderColor: x.done ? C.accent : C.dim }} />
+                  ))}
+                </View>
+              </View>
+              <Text style={{ color: finished ? C.accent : C.text, fontWeight: '700', marginTop: 4 }}>
+                {finished ? '¡Ejercicio completo!' : `Llevas ${done} de ${e.sets.length} series`}
+              </Text>
+              {!!hint && <Text style={{ color: C.accent, fontSize: 12, marginTop: 4, lineHeight: 17 }}>{hint}</Text>}
+
+              <View style={{ marginTop: 10, borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: C.border }}>
+                <View style={[s.row, { backgroundColor: C.card2, paddingVertical: 6, paddingHorizontal: 8 }]}>
+                  <Text style={[s.dim, { width: 34, fontWeight: '700', fontSize: 11 }]}>SERIE</Text>
+                  <Text style={[s.dim, { width: 50, textAlign: 'center', fontWeight: '700', fontSize: 11 }]}>OBJ.</Text>
+                  <Text style={[s.dim, { flex: 1, textAlign: 'center', fontWeight: '700', fontSize: 11 }]}>KG</Text>
+                  <Text style={[s.dim, { flex: 1, textAlign: 'center', fontWeight: '700', fontSize: 11 }]}>REPS</Text>
+                  <Text style={[s.dim, { width: 44, textAlign: 'center', fontWeight: '700', fontSize: 11 }]}>RIR</Text>
+                  <View style={{ width: 46 }} />
+                </View>
+                {e.sets.map((x, si) => (
+                  <View key={si} style={[s.row, { paddingVertical: 5, paddingHorizontal: 8, borderTopWidth: 1, borderTopColor: C.border, backgroundColor: x.done ? 'rgba(182,242,60,0.08)' : 'transparent' }]}>
+                    <Text style={{ width: 34, color: x.done ? C.accent : C.text, fontWeight: '800' }}>{si + 1}</Text>
+                    <Text numberOfLines={1} style={{ width: 50, textAlign: 'center', color: C.dim, fontSize: 12 }}>{plan?.reps ?? '–'}</Text>
+                    <TextInput style={[s.input, { flex: 1, width: 0, marginHorizontal: 3, textAlign: 'center', paddingVertical: 7 }]} keyboardType="decimal-pad" value={x.weight} onChangeText={(v) => update(ei, si, { weight: v })} placeholder="0" placeholderTextColor={C.dim} />
+                    <TextInput style={[s.input, { flex: 1, width: 0, marginHorizontal: 3, textAlign: 'center', paddingVertical: 7 }]} keyboardType="number-pad" value={x.reps} onChangeText={(v) => update(ei, si, { reps: v })} placeholder="0" placeholderTextColor={C.dim} />
+                    <TextInput style={[s.input, { width: 44, marginHorizontal: 3, textAlign: 'center', paddingHorizontal: 2, paddingVertical: 7 }]} keyboardType="number-pad" maxLength={1} value={x.rir} onChangeText={(v) => update(ei, si, { rir: v })} placeholder="–" placeholderTextColor={C.dim} />
+                    <TouchableOpacity onPress={() => toggle(ei, si)} style={{ width: 40, height: 38, borderRadius: 10, backgroundColor: x.done ? C.accent : C.card2, alignItems: 'center', justifyContent: 'center' }}>
+                      <Ionicons name="checkmark" size={22} color={x.done ? C.accentText : C.dim} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+
+              <View style={[s.row, { gap: 8, marginTop: 10 }]}>
+                <TouchableOpacity style={[s.btnGhost, s.row, { flex: 1, gap: 6, justifyContent: 'center' }]} onPress={() => addSet(ei)}>
+                  <Ionicons name="add" size={18} color={C.text} />
+                  <Text style={s.btnGhostText}>Añadir serie</Text>
                 </TouchableOpacity>
-              )}
-            </View>
-            {!!routine.exercises[ei]?.reps && (
-              <Text style={[s.dim, { marginBottom: 2 }]}>
-                Objetivo: {routine.exercises[ei].reps} reps · deja 1–3 en reserva · descanso {Math.round((routine.exercises[ei].rest ?? restLen) / 60 * 10) / 10} min
-              </Text>
-            )}
-            {!!progressionHint(e.name, routine.exercises[ei]?.reps, logs) && (
-              <Text style={{ color: C.accent, fontSize: 12, marginBottom: 8 }}>
-                {progressionHint(e.name, routine.exercises[ei]?.reps, logs)}
-              </Text>
-            )}
-            <View style={[s.row, { marginBottom: 4 }]}>
-              <Text style={[s.dim, { width: 28 }]}>#</Text>
-              <Text style={[s.dim, { flex: 1, textAlign: 'center' }]}>kg</Text>
-              <Text style={[s.dim, { flex: 1, textAlign: 'center' }]}>reps</Text>
-              <Text style={[s.dim, { width: 44, textAlign: 'center' }]}>RIR</Text>
-              <View style={{ width: 52 }} />
-            </View>
-            {e.sets.map((x, si) => (
-              <View key={si} style={[s.row, { marginBottom: 6, opacity: x.done ? 0.55 : 1 }]}>
-                <Text style={[s.text, { width: 28 }]}>{si + 1}</Text>
-                <TextInput
-                  style={[s.input, { flex: 1, marginHorizontal: 4, textAlign: 'center' }]}
-                  keyboardType="decimal-pad"
-                  value={x.weight}
-                  onChangeText={(v) => update(ei, si, { weight: v })}
-                  placeholder="0"
-                  placeholderTextColor={C.dim}
-                />
-                <TextInput
-                  style={[s.input, { flex: 1, marginHorizontal: 4, textAlign: 'center' }]}
-                  keyboardType="number-pad"
-                  value={x.reps}
-                  onChangeText={(v) => update(ei, si, { reps: v })}
-                  placeholder="0"
-                  placeholderTextColor={C.dim}
-                />
-                <TextInput
-                  style={[s.input, { width: 44, marginHorizontal: 4, textAlign: 'center', paddingHorizontal: 2 }]}
-                  keyboardType="number-pad"
-                  maxLength={1}
-                  value={x.rir}
-                  onChangeText={(v) => update(ei, si, { rir: v })}
-                  placeholder="–"
-                  placeholderTextColor={C.dim}
-                />
-                <TouchableOpacity
-                  onPress={() => toggle(ei, si)}
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 10,
-                    backgroundColor: x.done ? C.accent : C.card2,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text style={{ color: x.done ? C.accentText : C.dim, fontSize: 20, fontWeight: '800' }}>✓</Text>
+                <TouchableOpacity style={[s.btnGhost, s.row, { gap: 6 }]} onPress={() => setWarm(warm === ei ? null : ei)}>
+                  <Ionicons name="flame-outline" size={18} color={C.text} />
+                  <Text style={s.btnGhostText}>Calentar</Text>
                 </TouchableOpacity>
               </View>
-            ))}
-            <View style={[s.row, { gap: 8, marginTop: 4 }]}>
-              <TouchableOpacity style={[s.btnGhost, { flex: 1 }]} onPress={() => addSet(ei)}>
-                <Text style={s.btnGhostText}>+ Añadir serie</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={s.btnGhost} onPress={() => setWarm(warm === ei ? null : ei)}>
-                <Text style={s.btnGhostText}>🔥 Calentar</Text>
-              </TouchableOpacity>
+              {warm === ei && (
+                <Text style={[s.dim, { marginTop: 8, lineHeight: 19 }]}>
+                  {warmupSets(num(e.sets[0]?.weight ?? '')).map((w) => `${w.weight} kg × ${w.reps}`).join('  →  ') || 'Con este peso basta con 1–2 series ligeras del mismo ejercicio.'}
+                </Text>
+              )}
             </View>
-            {warm === ei && (
-              <Text style={[s.dim, { marginTop: 8, lineHeight: 19 }]}>
-                {warmupSets(num(e.sets[0]?.weight ?? ''))
-                  .map((w) => `${w.weight} kg × ${w.reps}`)
-                  .join('  →  ') || 'Con este peso basta con 1–2 series ligeras del mismo ejercicio.'}
-              </Text>
-            )}
-          </View>
-        ))}
+          );
+        })}
         <TouchableOpacity style={s.btn} onPress={finish}>
           <Text style={s.btnText}>Terminar y guardar</Text>
         </TouchableOpacity>
